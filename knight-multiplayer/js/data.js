@@ -1,0 +1,553 @@
+'use strict';
+
+const SAVE_KEY = 'pixel-knight-arena-v1';
+
+const CHARACTERS = [
+  {
+    id: 'horned-knight', name: '角盔騎士', title: '王國先鋒', model: 'knight',
+    hp: 110, speed: 230, jump: 640, weight: 1,
+    basic: { name: '誓言之刃', desc: '前方揮砍，射出兩道交錯劍氣，並在刀尖炸開金色火花。' },
+    skill: { name: '犄角衝鋒', desc: '向前猛衝，沿路留下衝擊波與殘影，命中後擊飛敵人並震出地面裂紋。' },
+    ult: { name: '戰旗震波', desc: '插旗爆發雙層震波，旗幟期間提升傷害，並持續脈衝擊退靠近的敵人。' },
+    passive: { name: '不退', desc: '衝刺後獲得短暫護甲，落地時再震出一圈小衝擊。' },
+    pal: { primary: '#3a78d4', secondary: '#1d3f78', metal: '#d9e4f5', glow: '#9ad0ff', cape: '#2457a8', skin: '#f0c4a0', accent: '#f2c43a' }
+  },
+  {
+    id: 'ember-paladin', name: '餘燼聖騎', title: '熔爐守護', model: 'paladin',
+    hp: 130, speed: 190, jump: 560, weight: 1.25,
+    basic: { name: '燼錘', desc: '沉重錘擊，命中後減速灼燒，並在地面留下持續灼痕與火星。' },
+    skill: { name: '炭火壁壘', desc: '舉盾形成灼燒光環，盾擊震開前方對手，腳下再鋪一圈熔痕。' },
+    ult: { name: '烙印隕石', desc: '地面升起三道火柱，中央落下隕石，外圈再炸出一環餘燼。' },
+    passive: { name: '餘溫', desc: '奔跑時留下短暫火星，靠近的敵人會被餘溫輕輕灼傷。' },
+    pal: { primary: '#c4492c', secondary: '#6e2214', metal: '#f0d2a0', glow: '#ffb347', cape: '#8a2a16', skin: '#e8b48a', accent: '#ffdf7a' }
+  },
+  {
+    id: 'frost-lancer', name: '霜矛騎', title: '北境槍衛', model: 'lancer',
+    hp: 100, speed: 220, jump: 620, weight: 0.95,
+    basic: { name: '冰晶突刺', desc: '超長距離槍刺，命中後緩速，槍尖濺出冰屑並射出一枚冰晶。' },
+    skill: { name: '霜痕滑步', desc: '滑冰突進凍結路徑，沿途豎起冰刺，終點再立起一面冰牆。' },
+    ult: { name: '冰川尖塔', desc: '腳下升起冰柱，擊飛並凍結對手，兩側冰牆外再落下冰晶雨。' },
+    passive: { name: '寒意', desc: '普攻附加短暫緩速，連續命中會加深凍結。' },
+    pal: { primary: '#7ec8e8', secondary: '#2b6d8a', metal: '#e8f7ff', glow: '#b9f0ff', cape: '#4aa0c4', skin: '#f3d2bc', accent: '#d7f6ff' }
+  },
+  {
+    id: 'storm-archer', name: '嵐弓手', title: '雷羽遊俠', model: 'archer',
+    hp: 90, speed: 250, jump: 660, weight: 0.85,
+    basic: { name: '電羽箭', desc: '射出帶電箭矢，命中後濺出電弧，箭尾留下短暫電痕。' },
+    skill: { name: '躍雷', desc: '高跳電擊附近敵人，射出兩支可穿透的落雷箭，並拉出一道電索。' },
+    ult: { name: '雷雲冠', desc: '召喚雷雲，落雷追擊場上對手，雲下再落下第二波細雷。' },
+    passive: { name: '連鎖', desc: '每第三箭會彈向另一名敵人，並在兩人之間拉出電弧。' },
+    pal: { primary: '#5b4ad4', secondary: '#2a2270', metal: '#d7d2ff', glow: '#c9b6ff', cape: '#3d3499', skin: '#efc2a4', accent: '#ffe56a' }
+  },
+  {
+    id: 'shadow-rogue', name: '影刃客', title: '夜巷刺客', model: 'rogue',
+    hp: 85, speed: 270, jump: 680, weight: 0.8,
+    basic: { name: '雙匕連斬', desc: '快速兩段近戰，第二刀更痛，並留下交叉刃光與殘影。' },
+    skill: { name: '幽影步', desc: '留下會割傷敵人的殘影，閃到最近對手背後補刀，並短暫隱匿。' },
+    ult: { name: '夜幕', desc: '放出大片煙幕，期間隱匿並提高傷害，煙幕邊緣會割傷靠近的敵人。' },
+    passive: { name: '背刺', desc: '從背後命中造成額外傷害，隱匿中的第一擊更痛。' },
+    pal: { primary: '#7b88c8', secondary: '#4a5890', metal: '#f4f7ff', glow: '#efe6ff', cape: '#d46ae0', skin: '#f0d0b4', accent: '#ff8aa8' }
+  },
+  {
+    id: 'grove-druid', name: '林語德魯伊', title: '古樹祭司', model: 'druid',
+    hp: 105, speed: 210, jump: 610, weight: 1,
+    basic: { name: '藤杖橫掃', desc: '杖擊並輕微擊退，留下藤蔓殘影與飄落葉片。' },
+    skill: { name: '根鬚擒拿', desc: '藤蔓拉近一名敵人並短暫定身，腳下長出治療幼苗，路徑留下根鬚。' },
+    ult: { name: '花祭', desc: '治療自己並放出花粉傷害圈，外圈再綻開第二層花瓣。' },
+    passive: { name: '再生', desc: '緩慢回復生命，站在治療幼苗上回復更快。' },
+    pal: { primary: '#3f9a4a', secondary: '#1d5428', metal: '#d8f0b0', glow: '#b6ff7a', cape: '#2d7a38', skin: '#e2c09a', accent: '#f0d36a' }
+  },
+  {
+    id: 'iron-golem', name: '鐵衛魔像', title: '城門巨兵', model: 'golem',
+    hp: 160, speed: 150, jump: 480, weight: 1.6,
+    basic: { name: '岩拳', desc: '沉重拳擊，擊退明顯，拳風濺出碎石。' },
+    skill: { name: '裂地踏', desc: '震地造成範圍傷害並短暫暈眩，同時擲出岩塊，地面裂開衝擊帶。' },
+    ult: { name: '要塞姿態', desc: '短時間大幅減傷，展開護盾光環，並震開貼近的敵人。' },
+    passive: { name: '磐石', desc: '受到的擊退較弱，落地時更穩。' },
+    pal: { primary: '#7d8794', secondary: '#3d4550', metal: '#c5ced8', glow: '#9ad0ff', cape: '#4d5662', skin: '#8b949e', accent: '#f0b429' }
+  },
+  {
+    id: 'sky-monk', name: '雲嵐武僧', title: '天階行者', model: 'monk',
+    hp: 95, speed: 255, jump: 700, weight: 0.82,
+    basic: { name: '崩山掌', desc: '快速掌擊，帶有氣勁，掌風會再推一下。' },
+    skill: { name: '升龍踢', desc: '上踢擊飛附近敵人，留下氣勁殘影，落地再震出一圈氣浪。' },
+    ult: { name: '旋風連打', desc: '原地旋身連續攻擊，並把靠近的敵人捲進旋風。' },
+    passive: { name: '三疊跳', desc: '可進行第三次跳躍，空中移動更靈活。' },
+    pal: { primary: '#e8a23a', secondary: '#8a5414', metal: '#ffe2a8', glow: '#ffd27a', cape: '#d4782a', skin: '#f0c8a4', accent: '#fff1c2' }
+  },
+  {
+    id: 'tide-mage', name: '潮汐法師', title: '深灣詠者', model: 'mage',
+    hp: 92, speed: 215, jump: 630, weight: 0.9,
+    basic: { name: '水彈', desc: '射出水球，命中後濺出小水花。' },
+    skill: { name: '推潮', desc: '掀起波浪推開並緩速敵人，地面留下濕滑水窪，浪頭再補一記水擊。' },
+    ult: { name: '泡泡護罩', desc: '護罩吸收傷害並在破裂時炸開，護罩期間會推開貼近的敵人。' },
+    passive: { name: '浮游', desc: '空中移動較靈活，下落時會輕輕漂浮。' },
+    pal: { primary: '#2f8fbf', secondary: '#154866', metal: '#c8f0ff', glow: '#7ae0ff', cape: '#1f6f96', skin: '#efc7ae', accent: '#b8f4ff' }
+  },
+  {
+    id: 'bone-reaper', name: '白骨收割者', title: '墓園行刑官', model: 'reaper',
+    hp: 100, speed: 205, jump: 600, weight: 1.05,
+    basic: { name: '鐮月', desc: '寬弧斬擊，留下紫月殘光，刀尖再濺出魂火。' },
+    skill: { name: '汲魂', desc: '吸取前方生命並回復自己，同時把對手拉近，並留下魂線。' },
+    ult: { name: '墓旋', desc: '旋轉鐮刀攻擊四周，並放出一圈墓霧。' },
+    passive: { name: '收割', desc: '擊倒敵人時回復生命，並短暫提升移動速度。' },
+    pal: { primary: '#8a74a0', secondary: '#4a3a5c', metal: '#f4efe4', glow: '#e4c8ff', cape: '#5a4868', skin: '#f4efe4', accent: '#c9f0a8' }
+  },
+  {
+    id: 'crystal-guard', name: '晶壁衛士', title: '稜鏡騎士', model: 'crystal',
+    hp: 120, speed: 200, jump: 580, weight: 1.15,
+    basic: { name: '晶盾撞擊', desc: '盾擊並濺出晶屑，命中後留下折射閃光。' },
+    skill: { name: '折射壁', desc: '短暫反射彈道並提升護甲，同時向四周濺出晶片，前方再立起晶刺。' },
+    ult: { name: '碎晶爆發', desc: '向四周射出晶片，中央再炸出一圈晶光。' },
+    passive: { name: '回光', desc: '受到近戰時反彈少量傷害，並濺出晶屑。' },
+    pal: { primary: '#7ad0e8', secondary: '#2d6f88', metal: '#f4fdff', glow: '#9af0ff', cape: '#4aa8c4', skin: '#f0d4c4', accent: '#ffffff' }
+  },
+  {
+    id: 'venom-assassin', name: '毒牙刺客', title: '翠霧殺手', model: 'venom',
+    hp: 88, speed: 260, jump: 650, weight: 0.84,
+    basic: { name: '淬毒刃', desc: '命中後附加中毒，刀光留下綠色殘跡。' },
+    skill: { name: '吹箭', desc: '射出兩枚毒針，並在前方留下毒霧，毒霧會持續蝕傷。' },
+    ult: { name: '煙幕彈', desc: '隱匿並加速，煙幕中的敵人會被毒霧纏上。' },
+    passive: { name: '蝕骨', desc: '中毒目標持續掉血，毒傷會略微減速。' },
+    pal: { primary: '#3f8f3a', secondary: '#1c4a1c', metal: '#c8e8a0', glow: '#9dff6a', cape: '#2a6a28', skin: '#d8b496', accent: '#d4ff7a' }
+  },
+  {
+    id: 'solar-cleric', name: '曦光牧師', title: '日冕使徒', model: 'cleric',
+    hp: 108, speed: 200, jump: 600, weight: 1,
+    basic: { name: '聖光擊', desc: '光彈攻擊，命中後炸開一小圈聖光。' },
+    skill: { name: '日束', desc: '射出持續光束，並回復自身少量生命，光束末端再落下光柱。' },
+    ult: { name: '庇護所', desc: '放下治療光域，光域邊緣會灼傷靠近的敵人。' },
+    passive: { name: '審判', desc: '對低生命敵人傷害提高，治療時自身也會閃光。' },
+    pal: { primary: '#f0c14a', secondary: '#8a6414', metal: '#fff4c8', glow: '#ffe98a', cape: '#e0a020', skin: '#f3d0b0', accent: '#fff6d0' }
+  },
+  {
+    id: 'gear-tinker', name: '齒輪工匠', title: '發條發明家', model: 'tinker',
+    hp: 98, speed: 210, jump: 590, weight: 1,
+    basic: { name: '扳手敲擊', desc: '近戰敲打，濺出火花，並彈出一枚小齒輪。' },
+    skill: { name: '哨戒砲', desc: '放置自動砲台，並向前噴出火花，砲台開火時會鎖定最近敵人。' },
+    ult: { name: '震盪地雷', desc: '埋下延遲爆炸地雷，爆炸後留下短暫震盪圈。' },
+    passive: { name: '備件', desc: '砲台持續更久，地雷引爆更快。' },
+    pal: { primary: '#c47a32', secondary: '#6a3c14', metal: '#e8d2a8', glow: '#ffcc66', cape: '#8a5420', skin: '#e8bc98', accent: '#7ad0ff' }
+  },
+  {
+    id: 'wind-dancer', name: '風絹舞者', title: '流雲劍姬', model: 'dancer',
+    hp: 90, speed: 265, jump: 690, weight: 0.78,
+    basic: { name: '扇刃', desc: '輕快斬擊，留下風刃，扇面再送出一道氣流。' },
+    skill: { name: '疾風步', desc: '化作陣風穿越敵人，路徑留下風刃，終點再捲起小旋風。' },
+    ult: { name: '龍捲', desc: '放出移動龍捲風，龍捲會把敵人捲向空中。' },
+    passive: { name: '滑翔', desc: '按住跳躍可緩降，落地時幾乎沒有硬直。' },
+    pal: { primary: '#7ad0c8', secondary: '#2a6e6a', metal: '#e8fffb', glow: '#b8fff4', cape: '#4aa8a0', skin: '#f0cbb4', accent: '#ffffff' }
+  },
+  {
+    id: 'magma-brute', name: '熔岩巨漢', title: '火山拳鬥士', model: 'magma',
+    hp: 145, speed: 170, jump: 520, weight: 1.45,
+    basic: { name: '熔拳', desc: '燃燒重拳，命中後灼燒，拳面濺出熔渣。' },
+    skill: { name: '噴發', desc: '腳下熔岩噴起，並向前濺出熔渣，噴口會短暫留下火柱。' },
+    ult: { name: '熔池', desc: '留下持續傷害的岩漿，熔池邊緣再炸出一圈熱浪。' },
+    passive: { name: '怒焰', desc: '生命偏低時散發灼熱光環，靠近的敵人會被灼傷。' },
+    pal: { primary: '#d4451c', secondary: '#6a1c0c', metal: '#ffb070', glow: '#ff7a2a', cape: '#8a2810', skin: '#c45a32', accent: '#ffd27a' }
+  },
+  {
+    id: 'phantom-bard', name: '幻影詩人', title: '夜台歌者', model: 'bard',
+    hp: 94, speed: 225, jump: 640, weight: 0.88,
+    basic: { name: '音符彈', desc: '射出彈跳音符，命中後再彈出一枚回音。' },
+    skill: { name: '不和諧', desc: '音波使敵人減速並受傷，同時射出兩枚彈跳音符，音波會擴散成圈。' },
+    ult: { name: '安可', desc: '脈衝擊暈附近對手，並再放出第二波較弱的音波。' },
+    passive: { name: '回響', desc: '音符可彈牆一次，彈牆後傷害略增。' },
+    pal: { primary: '#c45ad4', secondary: '#5e2468', metal: '#f4d0ff', glow: '#f0a0ff', cape: '#8a3498', skin: '#efc4d4', accent: '#ffe08a' }
+  },
+  {
+    id: 'void-walker', name: '虛空行者', title: '裂隙旅人', model: 'void',
+    hp: 96, speed: 235, jump: 650, weight: 0.9,
+    basic: { name: '虛彈', desc: '射出虛空彈，命中後留下短暫裂隙閃光。' },
+    skill: { name: '摺疊門', desc: '短距離傳送，起點裂隙會拉扯並傷害靠近的敵人，終點再炸開虛空波。' },
+    ult: { name: '重力井', desc: '拉扯附近敵人，井心會持續造成虛空傷害。' },
+    passive: { name: '輕界', desc: '下落較慢，空中可稍微調整方向。' },
+    pal: { primary: '#8a78d4', secondary: '#5a4a98', metal: '#e8e0ff', glow: '#d4c4ff', cape: '#5a4a98', skin: '#e8d8ff', accent: '#7af0ff' }
+  },
+  {
+    id: 'bloom-alchemist', name: '花釀煉金師', title: '瓶中園丁', model: 'alchemist',
+    hp: 100, speed: 215, jump: 610, weight: 0.95,
+    basic: { name: '投瓶', desc: '拋出藥瓶，落地後留下毒霧，瓶身碎裂時再濺出藥液。' },
+    skill: { name: '突變劑', desc: '短暫提升速度與傷害，並在腳邊灑出藥霧，霧中敵人會中毒。' },
+    ult: { name: '催化爆', desc: '引爆附近藥霧，爆炸後再留下一圈催化殘霧。' },
+    passive: { name: '即興配方', desc: '使用技能時隨機獲得治療或護盾增益。' },
+    pal: { primary: '#e07aa0', secondary: '#7a3050', metal: '#ffd6e6', glow: '#ffb0d0', cape: '#b04a74', skin: '#f0c8b8', accent: '#9dffb0' }
+  },
+  {
+    id: 'crown-sovereign', name: '冠冕君王', title: '最後的王', model: 'king',
+    hp: 125, speed: 205, jump: 600, weight: 1.2,
+    basic: { name: '王權斬', desc: '華麗劍擊，留下金色劍氣，劍尖再炸開王光。' },
+    skill: { name: '敕令', desc: '震懾前方敵人，並留下短暫王權威壓，敕令範圍會持續壓制。' },
+    ult: { name: '王旗', desc: '插旗強化自身並壓制周圍，旗幟會週期震懾靠近的敵人。' },
+    passive: { name: '威壓', desc: '靠近的敵人移動稍慢，王旗附近壓制更明顯。' },
+    pal: { primary: '#d4a017', secondary: '#6e4e08', metal: '#fff1b0', glow: '#ffe27a', cape: '#8a1e2a', skin: '#f0c8a8', accent: '#fff6d0' }
+  }
+];
+
+const SKIN_SETS = {
+  'horned-knight': [
+    { key: 'default', name: '原初角盔', price: 0, hue: 0, fx: 'none' },
+    { key: 'gilded', name: '鎏金儀仗', price: 80, hue: 32, fx: 'spark', pal: { primary: '#d4a017', secondary: '#7a5410', metal: '#fff1b0', cape: '#8a1e2a', accent: '#ffe27a' } },
+    { key: 'night', name: '夜巡披風', price: 120, hue: 220, fx: 'smoke', pal: { primary: '#5a78a8', secondary: '#2c3c58', metal: '#e8f0fa', cape: '#3a5070', glow: '#b8d8ff' } },
+    { key: 'banner', name: '蒼藍誓旗', price: 160, hue: 190, fx: 'aurora', pal: { primary: '#2f8fbf', secondary: '#154866', cape: '#1f6f96', glow: '#7ae0ff' } },
+    { key: 'triumph', name: '王城凱旋', price: 240, hue: 300, fx: 'crown', pal: { primary: '#7a3ad4', secondary: '#3a1870', metal: '#f0d8ff', cape: '#4a2088', accent: '#ffe9a0' } }
+  ],
+  'ember-paladin': [
+    { key: 'default', name: '熔爐原甲', price: 0, hue: 0, fx: 'none' },
+    { key: 'gilded', name: '鎏金聖徽', price: 80, hue: 28, fx: 'spark', pal: { primary: '#d4892c', metal: '#ffe2a0', accent: '#fff1b0' } },
+    { key: 'cinder', name: '黑炭夜鎧', price: 120, hue: 10, fx: 'smoke', pal: { primary: '#3a2420', secondary: '#1a100e', metal: '#d8c4b0', glow: '#ff7a2a' } },
+    { key: 'dawn', name: '黎明爐心', price: 160, hue: 40, fx: 'aurora', pal: { primary: '#f0a04a', secondary: '#8a4a14', glow: '#ffe08a' } },
+    { key: 'mythic', name: '不滅聖焰', price: 240, hue: 0, fx: 'crown', pal: { primary: '#ff5a2a', secondary: '#7a1808', metal: '#ffe0b0', glow: '#fff1c2', accent: '#ffffff' } }
+  ],
+  'frost-lancer': [
+    { key: 'default', name: '北境原槍', price: 0, hue: 0, fx: 'none' },
+    { key: 'gilded', name: '霜金禮槍', price: 80, hue: 30, fx: 'spark', pal: { primary: '#d8c48a', metal: '#fff6d0', accent: '#ffe27a' } },
+    { key: 'night', name: '極夜冰衛', price: 120, hue: 210, fx: 'smoke', pal: { primary: '#5a82a8', secondary: '#2c4460', metal: '#f0f8ff', glow: '#d0f0ff' } },
+    { key: 'aurora', name: '極光槍騎', price: 160, hue: 150, fx: 'aurora', pal: { primary: '#7af0d0', secondary: '#1f6a68', glow: '#d8fff4' } },
+    { key: 'mythic', name: '永凍王冠', price: 240, hue: 200, fx: 'crown', pal: { primary: '#e8f7ff', secondary: '#4a7a98', metal: '#ffffff', glow: '#b9f0ff', accent: '#ffffff' } }
+  ],
+  'storm-archer': [
+    { key: 'default', name: '雷羽原裝', price: 0, hue: 0, fx: 'none' },
+    { key: 'gilded', name: '金羽獵裝', price: 80, hue: 36, fx: 'spark', pal: { primary: '#c9a03a', secondary: '#6a5014', glow: '#ffe56a' } },
+    { key: 'night', name: '夜雷斗篷', price: 120, hue: 240, fx: 'smoke', pal: { primary: '#241848', secondary: '#100c24', glow: '#c9b6ff' } },
+    { key: 'storm', name: '暴雨青羽', price: 160, hue: 170, fx: 'aurora', pal: { primary: '#3aa0c4', secondary: '#164858', glow: '#9af0ff' } },
+    { key: 'mythic', name: '天穹雷冠', price: 240, hue: 280, fx: 'crown', pal: { primary: '#8a6aff', secondary: '#2a1870', metal: '#efe6ff', accent: '#ffe56a' } }
+  ],
+  'shadow-rogue': [
+    { key: 'default', name: '夜巷原刃', price: 0, hue: 0, fx: 'none' },
+    { key: 'gilded', name: '鎏金雙匕', price: 80, hue: 34, fx: 'spark', pal: { primary: '#8a7040', metal: '#ffe2a0', glow: '#f0d36a' } },
+    { key: 'obsidian', name: '黑曜夜行', price: 120, hue: 220, fx: 'smoke', pal: { primary: '#6a7198', secondary: '#3a4060', metal: '#f0f4ff', glow: '#d8ccff', cape: '#5a4878' } },
+    { key: 'violet', name: '紫煙潛行', price: 160, hue: 280, fx: 'aurora', pal: { primary: '#5a3a78', secondary: '#241430', glow: '#d7b4ff' } },
+    { key: 'mythic', name: '無聲加冕', price: 240, hue: 300, fx: 'crown', pal: { primary: '#2a2040', secondary: '#100c1c', metal: '#efe6ff', accent: '#ffe9a0', glow: '#c0b4ff' } }
+  ],
+  'grove-druid': [
+    { key: 'default', name: '古樹原袍', price: 0, hue: 0, fx: 'none' },
+    { key: 'gilded', name: '秋金祭服', price: 80, hue: 32, fx: 'spark', pal: { primary: '#c9a03a', secondary: '#6a5014', cape: '#8a6a20', accent: '#ffe27a' } },
+    { key: 'moss', name: '深苔夜行', price: 120, hue: 90, fx: 'smoke', pal: { primary: '#1d3a24', secondary: '#0e1c12', cape: '#142818', glow: '#7ad08a' } },
+    { key: 'bloom', name: '花祭幻彩', price: 160, hue: 140, fx: 'aurora', pal: { primary: '#d46a9a', secondary: '#6a2848', cape: '#a04870', glow: '#ffb0d0' } },
+    { key: 'mythic', name: '世界樹冠', price: 240, hue: 80, fx: 'crown', pal: { primary: '#2f8f4a', metal: '#e8ffd0', accent: '#f0d36a', glow: '#b6ff7a' } }
+  ],
+  'iron-golem': [
+    { key: 'default', name: '城門原甲', price: 0, hue: 0, fx: 'none' },
+    { key: 'gilded', name: '鎏金巨兵', price: 80, hue: 30, fx: 'spark', pal: { primary: '#c4a05a', metal: '#ffe2a0', accent: '#f0b429' } },
+    { key: 'rust', name: '鏽夜守門', price: 120, hue: 18, fx: 'smoke', pal: { primary: '#6a4a38', secondary: '#2e2018', metal: '#d8c4b0' } },
+    { key: 'cobalt', name: '鈷藍要塞', price: 160, hue: 200, fx: 'aurora', pal: { primary: '#3a6aa8', secondary: '#1a3058', glow: '#9ad0ff' } },
+    { key: 'mythic', name: '王城磐石', price: 240, hue: 40, fx: 'crown', pal: { primary: '#8a9098', metal: '#fff1b0', accent: '#ffe27a', glow: '#ffffff' } }
+  ],
+  'sky-monk': [
+    { key: 'default', name: '天階原衣', price: 0, hue: 0, fx: 'none' },
+    { key: 'gilded', name: '金嵐武服', price: 80, hue: 24, fx: 'spark', pal: { primary: '#e0b040', secondary: '#7a5410', glow: '#ffe08a' } },
+    { key: 'night', name: '夜雲行者', price: 120, hue: 220, fx: 'smoke', pal: { primary: '#2a3458', secondary: '#12182c', glow: '#9ab4ff' } },
+    { key: 'cloud', name: '流雲幻彩', price: 160, hue: 180, fx: 'aurora', pal: { primary: '#7ad0e8', secondary: '#2a6a78', glow: '#d8fff8' } },
+    { key: 'mythic', name: '天冠旋風', price: 240, hue: 50, fx: 'crown', pal: { primary: '#f0c14a', metal: '#fff6d0', accent: '#ffffff', glow: '#ffe98a' } }
+  ],
+  'tide-mage': [
+    { key: 'default', name: '深灣原袍', price: 0, hue: 0, fx: 'none' },
+    { key: 'gilded', name: '潮金詠裝', price: 80, hue: 30, fx: 'spark', pal: { primary: '#c4a05a', metal: '#ffe8b0', glow: '#ffe27a' } },
+    { key: 'abyss', name: '深淵夜潮', price: 120, hue: 220, fx: 'smoke', pal: { primary: '#163048', secondary: '#081420', glow: '#4aa0c8' } },
+    { key: 'pearl', name: '珍珠幻彩', price: 160, hue: 160, fx: 'aurora', pal: { primary: '#d8f0f4', secondary: '#6aa0b0', glow: '#ffffff', accent: '#b8f4ff' } },
+    { key: 'mythic', name: '海王冠冕', price: 240, hue: 190, fx: 'crown', pal: { primary: '#2f8fbf', metal: '#e8fbff', glow: '#7ae0ff', accent: '#ffffff' } }
+  ],
+  'bone-reaper': [
+    { key: 'default', name: '墓園原鐮', price: 0, hue: 0, fx: 'none' },
+    { key: 'gilded', name: '骨金行刑', price: 80, hue: 34, fx: 'spark', pal: { primary: '#a08040', metal: '#ffe8c0', accent: '#f0d36a' } },
+    { key: 'night', name: '無月收割', price: 120, hue: 250, fx: 'smoke', pal: { primary: '#241828', secondary: '#100c14', glow: '#c9a0ff' } },
+    { key: 'wisp', name: '魂火幻彩', price: 160, hue: 140, fx: 'aurora', pal: { primary: '#3a6a58', glow: '#9dffb0', accent: '#c9f0a8' } },
+    { key: 'mythic', name: '冥冠鐮月', price: 240, hue: 280, fx: 'crown', pal: { primary: '#5a3a78', metal: '#f4e8ff', glow: '#d7b4ff', accent: '#ffe9a0' } }
+  ],
+  'crystal-guard': [
+    { key: 'default', name: '稜鏡原盾', price: 0, hue: 0, fx: 'none' },
+    { key: 'gilded', name: '晶金衛士', price: 80, hue: 32, fx: 'spark', pal: { primary: '#d4c48a', metal: '#fff6d0', glow: '#ffe27a' } },
+    { key: 'obsidian', name: '黑晶夜壁', price: 120, hue: 230, fx: 'smoke', pal: { primary: '#243044', secondary: '#10151f', glow: '#8fb4ff' } },
+    { key: 'prism', name: '虹彩折射', price: 160, hue: 160, fx: 'aurora', pal: { primary: '#7af0d0', glow: '#ffb0f0', accent: '#ffe56a' } },
+    { key: 'mythic', name: '鑽石加冕', price: 240, hue: 190, fx: 'crown', pal: { primary: '#e8fbff', metal: '#ffffff', glow: '#9af0ff', accent: '#ffffff' } }
+  ],
+  'venom-assassin': [
+    { key: 'default', name: '翠霧原刃', price: 0, hue: 0, fx: 'none' },
+    { key: 'gilded', name: '毒金刺客', price: 80, hue: 40, fx: 'spark', pal: { primary: '#8a8a30', metal: '#e8f0a0', glow: '#d4ff7a' } },
+    { key: 'night', name: '夜毒潛行', price: 120, hue: 120, fx: 'smoke', pal: { primary: '#1c3a1c', secondary: '#0c1c0c', glow: '#6adf4a' } },
+    { key: 'bloom', name: '螢光毒彩', price: 160, hue: 90, fx: 'aurora', pal: { primary: '#6adf4a', glow: '#d4ff7a', accent: '#f0ff9a' } },
+    { key: 'mythic', name: '蛇冠殺手', price: 240, hue: 80, fx: 'crown', pal: { primary: '#2a6a28', metal: '#e8ffd0', accent: '#ffe27a', glow: '#9dff6a' } }
+  ],
+  'solar-cleric': [
+    { key: 'default', name: '日冕原袍', price: 0, hue: 0, fx: 'none' },
+    { key: 'gilded', name: '純金聖衣', price: 80, hue: 20, fx: 'spark', pal: { primary: '#f0d060', metal: '#fff6d0', glow: '#ffe98a' } },
+    { key: 'dusk', name: '暮光牧師', price: 120, hue: 20, fx: 'smoke', pal: { primary: '#8a4a28', secondary: '#3a2014', glow: '#ffb070' } },
+    { key: 'dawn', name: '晨曦幻彩', price: 160, hue: 40, fx: 'aurora', pal: { primary: '#ffb070', glow: '#ffe9c8', accent: '#fff6d0' } },
+    { key: 'mythic', name: '日輪加冕', price: 240, hue: 45, fx: 'crown', pal: { primary: '#ffe27a', metal: '#ffffff', glow: '#fff6d0', accent: '#ffffff' } }
+  ],
+  'gear-tinker': [
+    { key: 'default', name: '發條原裝', price: 0, hue: 0, fx: 'none' },
+    { key: 'gilded', name: '黃銅禮裝', price: 80, hue: 28, fx: 'spark', pal: { primary: '#d4a04a', metal: '#ffe2a0', accent: '#7ad0ff' } },
+    { key: 'oil', name: '油煙夜工', price: 120, hue: 30, fx: 'smoke', pal: { primary: '#3a3028', secondary: '#1a1612', glow: '#c4a070' } },
+    { key: 'neon', name: '霓虹工匠', price: 160, hue: 180, fx: 'aurora', pal: { primary: '#2a6a78', glow: '#5ad0ff', accent: '#ff7ad0' } },
+    { key: 'mythic', name: '大師齒輪冠', price: 240, hue: 40, fx: 'crown', pal: { primary: '#c47a32', metal: '#fff1b0', accent: '#ffe27a', glow: '#ffcc66' } }
+  ],
+  'wind-dancer': [
+    { key: 'default', name: '流雲原衣', price: 0, hue: 0, fx: 'none' },
+    { key: 'gilded', name: '金絹舞裝', price: 80, hue: 34, fx: 'spark', pal: { primary: '#d4c48a', glow: '#fff6d0', accent: '#ffe27a' } },
+    { key: 'night', name: '夜風薄紗', price: 120, hue: 200, fx: 'smoke', pal: { primary: '#243848', secondary: '#101820', glow: '#9ad0ff' } },
+    { key: 'breeze', name: '青嵐幻彩', price: 160, hue: 160, fx: 'aurora', pal: { primary: '#7af0d0', glow: '#d8fff4', cape: '#4aa8a0' } },
+    { key: 'mythic', name: '風王冠冕', price: 240, hue: 170, fx: 'crown', pal: { primary: '#b8fff4', metal: '#ffffff', accent: '#ffe9a0', glow: '#ffffff' } }
+  ],
+  'magma-brute': [
+    { key: 'default', name: '火山原軀', price: 0, hue: 0, fx: 'none' },
+    { key: 'gilded', name: '熔金拳套', price: 80, hue: 28, fx: 'spark', pal: { primary: '#d4892c', glow: '#ffe08a', accent: '#fff1b0' } },
+    { key: 'obsidian', name: '黑岩夜拳', price: 120, hue: 10, fx: 'smoke', pal: { primary: '#3a2018', secondary: '#180c08', glow: '#ff7a2a' } },
+    { key: 'flare', name: '日珥幻彩', price: 160, hue: 20, fx: 'aurora', pal: { primary: '#ff7a2a', glow: '#ffd27a', accent: '#fff1c2' } },
+    { key: 'mythic', name: '炎冠巨漢', price: 240, hue: 15, fx: 'crown', pal: { primary: '#ff5a2a', metal: '#ffe0b0', glow: '#fff1c2', accent: '#ffffff' } }
+  ],
+  'phantom-bard': [
+    { key: 'default', name: '夜台原裝', price: 0, hue: 0, fx: 'none' },
+    { key: 'gilded', name: '金弦禮服', price: 80, hue: 32, fx: 'spark', pal: { primary: '#c9a03a', glow: '#ffe08a', accent: '#f0d36a' } },
+    { key: 'night', name: '午夜歌者', price: 120, hue: 260, fx: 'smoke', pal: { primary: '#2a1848', secondary: '#100c24', glow: '#d7b4ff' } },
+    { key: 'encore', name: '安可幻彩', price: 160, hue: 300, fx: 'aurora', pal: { primary: '#f0a0ff', glow: '#ffe08a', accent: '#ffffff' } },
+    { key: 'mythic', name: '幻冠詩人', price: 240, hue: 290, fx: 'crown', pal: { primary: '#8a3498', metal: '#f4d0ff', accent: '#ffe9a0', glow: '#f0a0ff' } }
+  ],
+  'void-walker': [
+    { key: 'default', name: '裂隙原袍', price: 0, hue: 0, fx: 'none' },
+    { key: 'gilded', name: '虛金旅裝', price: 80, hue: 36, fx: 'spark', pal: { primary: '#8a7040', glow: '#ffe2a0', accent: '#f0d36a' } },
+    { key: 'night', name: '無光行者', price: 120, hue: 250, fx: 'smoke', pal: { primary: '#141028', secondary: '#080614', glow: '#7a6aff' } },
+    { key: 'rift', name: '裂隙幻彩', price: 160, hue: 190, fx: 'aurora', pal: { primary: '#3a6a88', glow: '#7af0ff', accent: '#9a7aff' } },
+    { key: 'mythic', name: '虛空冠冕', price: 240, hue: 270, fx: 'crown', pal: { primary: '#4a3a88', metal: '#e8e0ff', glow: '#9a7aff', accent: '#7af0ff' } }
+  ],
+  'bloom-alchemist': [
+    { key: 'default', name: '瓶中原裝', price: 0, hue: 0, fx: 'none' },
+    { key: 'gilded', name: '金瓶園丁', price: 80, hue: 30, fx: 'spark', pal: { primary: '#d4a06a', glow: '#ffe2a0', accent: '#f0d36a' } },
+    { key: 'night', name: '夜釀圍裙', price: 120, hue: 320, fx: 'smoke', pal: { primary: '#3a2030', secondary: '#180c14', glow: '#ffb0d0' } },
+    { key: 'petal', name: '花瓣幻彩', price: 160, hue: 140, fx: 'aurora', pal: { primary: '#ffb0d0', glow: '#9dffb0', accent: '#fff0f6' } },
+    { key: 'mythic', name: '賢者花冠', price: 240, hue: 330, fx: 'crown', pal: { primary: '#e07aa0', metal: '#ffd6e6', accent: '#ffe9a0', glow: '#9dffb0' } }
+  ],
+  'crown-sovereign': [
+    { key: 'default', name: '王權原裝', price: 0, hue: 0, fx: 'none' },
+    { key: 'gilded', name: '鎏金御袍', price: 80, hue: 24, fx: 'spark' },
+    { key: 'exile', name: '流亡夜王', price: 120, hue: 220, fx: 'smoke', pal: { primary: '#5a4a70', secondary: '#2a2438', metal: '#efe6ff', cape: '#2a2038', glow: '#d7b4ff' } },
+    { key: 'aurora', name: '極光御座', price: 160, hue: 180, fx: 'aurora' },
+    { key: 'mythic', name: '神話加冕', price: 240, hue: 40, fx: 'crown', pal: { primary: '#f0c14a', metal: '#fff6d0', accent: '#ffffff', cape: '#8a1e2a' } }
+  ]
+};
+
+function hexToRgb(hex) {
+  const n = hex.replace('#', '');
+  return [parseInt(n.slice(0, 2), 16), parseInt(n.slice(2, 4), 16), parseInt(n.slice(4, 6), 16)];
+}
+function rgbToHex(r, g, b) {
+  return '#' + [r, g, b].map((v) => Math.max(0, Math.min(255, v | 0)).toString(16).padStart(2, '0')).join('');
+}
+function shiftHue(hex, deg) {
+  if (!deg) return hex;
+  let [r, g, b] = hexToRgb(hex).map((v) => v / 255);
+  const max = Math.max(r, g, b), min = Math.min(r, g, b);
+  let h = 0, s = 0, l = (max + min) / 2;
+  if (max !== min) {
+    const d = max - min;
+    s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+    switch (max) {
+      case r: h = (g - b) / d + (g < b ? 6 : 0); break;
+      case g: h = (b - r) / d + 2; break;
+      default: h = (r - g) / d + 4;
+    }
+    h /= 6;
+  }
+  h = (h + deg / 360) % 1;
+  const hue2rgb = (p, q, t) => {
+    if (t < 0) t += 1;
+    if (t > 1) t -= 1;
+    if (t < 1 / 6) return p + (q - p) * 6 * t;
+    if (t < 1 / 2) return q;
+    if (t < 2 / 3) return p + (q - p) * (2 / 3 - t) * 6;
+    return p;
+  };
+  let rr, gg, bb;
+  if (s === 0) rr = gg = bb = l;
+  else {
+    const q = l < 0.5 ? l * (1 + s) : l + s - l * s;
+    const p = 2 * l - q;
+    rr = hue2rgb(p, q, h + 1 / 3);
+    gg = hue2rgb(p, q, h);
+    bb = hue2rgb(p, q, h - 1 / 3);
+  }
+  return rgbToHex(rr * 255, gg * 255, bb * 255);
+}
+
+function buildSkins() {
+  const skins = {};
+  for (const ch of CHARACTERS) {
+    const set = SKIN_SETS[ch.id] || [];
+    skins[ch.id] = set.map((theme, i) => {
+      const pal = {};
+      for (const [k, v] of Object.entries(ch.pal)) pal[k] = shiftHue(v, theme.hue + i * 3);
+      if (theme.pal) Object.assign(pal, theme.pal);
+      return {
+        id: ch.id + '-' + theme.key,
+        charId: ch.id,
+        name: theme.name,
+        price: theme.price,
+        fx: theme.fx,
+        pal
+      };
+    });
+  }
+  return skins;
+}
+
+const SKINS = buildSkins();
+
+function charById(id) {
+  return CHARACTERS.find((c) => c.id === id) || CHARACTERS[0];
+}
+function skinsFor(charId) {
+  return SKINS[charId] || SKINS[CHARACTERS[0].id];
+}
+function skinById(charId, skinId) {
+  return skinsFor(charId).find((s) => s.id === skinId) || skinsFor(charId)[0];
+}
+
+const TILE = 32;
+const MAP_W = 40;
+const MAP_H = 22;
+
+function emptyMap() {
+  return Array.from({ length: MAP_H }, () => Array.from({ length: MAP_W }, () => 0));
+}
+function fillRect(map, x, y, w, h, v) {
+  for (let j = y; j < y + h; j++) {
+    for (let i = x; i < x + w; i++) {
+      if (j >= 0 && j < MAP_H && i >= 0 && i < MAP_W) map[j][i] = v;
+    }
+  }
+}
+function ground(map, vTop, vFill) {
+  fillRect(map, 0, MAP_H - 2, MAP_W, 2, vFill);
+  fillRect(map, 0, MAP_H - 3, MAP_W, 1, vTop);
+  fillRect(map, 0, 4, 1, MAP_H - 4, vFill);
+  fillRect(map, MAP_W - 1, 4, 1, MAP_H - 4, vFill);
+}
+
+function makeArena(id, name, desc, theme, build) {
+  const map = emptyMap();
+  build(map);
+  return { id, name, desc, theme, map };
+}
+
+const ARENAS = [
+  makeArena('verdant', '翠綠鬥技場', '經典草地平台，適合熟悉跳躍與牆跳。', {
+    sky: ['#5aa8d4', '#8ec8e6', '#c8e8d8'],
+    top: '#3a9644', fill: '#8a5628', accent: '#d0f8a0', hazard: null, slip: 1
+  }, (m) => {
+    ground(m, 2, 1);
+    fillRect(m, 5, 15, 6, 1, 2); fillRect(m, 17, 15, 6, 1, 2); fillRect(m, 29, 15, 6, 1, 2);
+    fillRect(m, 4, 13, 7, 1, 2); fillRect(m, 16, 13, 8, 1, 2); fillRect(m, 29, 13, 7, 1, 2);
+    fillRect(m, 8, 10, 6, 1, 2); fillRect(m, 18, 10, 6, 1, 2); fillRect(m, 27, 10, 6, 1, 2);
+    fillRect(m, 4, 7, 7, 1, 2); fillRect(m, 16, 7, 8, 1, 2); fillRect(m, 29, 7, 7, 1, 2);
+  }),
+  makeArena('caldera', '熔火火山口', '岩漿地面會灼傷，中央岩柱可當掩體，兩側有安全岩台，低層可直接跳上，高處還有噴火口。', {
+    sky: ['#3a1020', '#8a2a18', '#e07030'],
+    top: '#6a2a18', fill: '#3a1810', accent: '#ff7a2a', hazard: 'lava', slip: 1
+  }, (m) => {
+    ground(m, 3, 1);
+    fillRect(m, 0, MAP_H - 3, MAP_W, 1, 8);
+    fillRect(m, 2, MAP_H - 3, 7, 1, 3);
+    fillRect(m, 31, MAP_H - 3, 7, 1, 3);
+    fillRect(m, 4, 15, 6, 1, 2); fillRect(m, 30, 15, 6, 1, 2);
+    fillRect(m, 5, 13, 6, 1, 2); fillRect(m, 29, 13, 6, 1, 2);
+    fillRect(m, 16, 13, 8, 3, 1); fillRect(m, 16, 12, 8, 1, 2);
+    fillRect(m, 9, 9, 6, 1, 2); fillRect(m, 25, 9, 6, 1, 2);
+    fillRect(m, 3, 6, 6, 1, 2); fillRect(m, 31, 6, 6, 1, 2);
+    fillRect(m, 18, 6, 4, 1, 2);
+    fillRect(m, 12, 15, 3, 1, 7); fillRect(m, 25, 15, 3, 1, 7);
+    fillRect(m, 18, 15, 4, 1, 3);
+  }),
+  makeArena('citadel', '霜晶城塞', '冰面濕滑，高塔平台適合遠程角色，中央有冰橋與側翼垛口，低層冰台可從地面跳上。', {
+    sky: ['#8fb8d8', '#d7eef8', '#f4fbff'],
+    top: '#d7f4ff', fill: '#7aa0b8', accent: '#ffffff', hazard: null, slip: 0.55
+  }, (m) => {
+    ground(m, 2, 1);
+    fillRect(m, 2, 14, 3, 5, 1); fillRect(m, 2, 13, 3, 1, 2);
+    fillRect(m, 35, 14, 3, 5, 1); fillRect(m, 35, 13, 3, 1, 2);
+    fillRect(m, 6, 15, 6, 1, 2); fillRect(m, 28, 15, 6, 1, 2);
+    fillRect(m, 11, 13, 7, 1, 2); fillRect(m, 22, 13, 7, 1, 2);
+    fillRect(m, 15, 10, 10, 1, 2);
+    fillRect(m, 7, 7, 6, 1, 2); fillRect(m, 27, 7, 6, 1, 2);
+    fillRect(m, 18, 5, 4, 1, 2);
+    fillRect(m, 1, 11, 3, 1, 2); fillRect(m, 36, 11, 3, 1, 2);
+    fillRect(m, 17, 15, 6, 1, 2);
+  }),
+  makeArena('temple', '浮空天壇', '浮島之間有上升氣流，掉落風險較高，中央氣柱可借力上升，邊緣有窄橋，低島可直接跳上。', {
+    sky: ['#6aa0e0', '#b9d8ff', '#f0e6c8'],
+    top: '#e8d8a0', fill: '#b08958', accent: '#fff4c8', hazard: 'wind', slip: 1
+  }, (m) => {
+    fillRect(m, 0, MAP_H - 2, MAP_W, 2, 4);
+    fillRect(m, 2, 17, 8, 1, 2); fillRect(m, 30, 17, 8, 1, 2);
+    fillRect(m, 13, 15, 14, 1, 2);
+    fillRect(m, 5, 11, 8, 1, 2); fillRect(m, 27, 11, 8, 1, 2);
+    fillRect(m, 16, 8, 8, 1, 2);
+    fillRect(m, 3, 6, 5, 1, 2); fillRect(m, 32, 6, 5, 1, 2);
+    fillRect(m, 18, 4, 4, 1, 2);
+    fillRect(m, 10, 13, 4, 1, 2); fillRect(m, 26, 13, 4, 1, 2);
+    fillRect(m, 0, 4, 1, MAP_H - 4, 1); fillRect(m, MAP_W - 1, 4, 1, MAP_H - 4, 1);
+  }),
+  makeArena('foundry', '霓虹鑄造廠', '輸送帶會推動角色，彈跳墊可快速換層，高層有反向輸送帶與中央吊台，低層平台方便起跳。', {
+    sky: ['#12081c', '#2a1848', '#3a2060'],
+    top: '#3a3f66', fill: '#1c2038', accent: '#5ad0ff', hazard: 'belt', slip: 1
+  }, (m) => {
+    ground(m, 2, 1);
+    fillRect(m, 4, 15, 7, 1, 2); fillRect(m, 29, 15, 7, 1, 2);
+    fillRect(m, 5, 13, 10, 1, 5); fillRect(m, 25, 13, 10, 1, 6);
+    fillRect(m, 18, 13, 4, 1, 7);
+    fillRect(m, 8, 12, 8, 1, 2); fillRect(m, 24, 12, 8, 1, 2);
+    fillRect(m, 16, 8, 8, 1, 7);
+    fillRect(m, 4, 7, 6, 1, 5); fillRect(m, 30, 7, 6, 1, 6);
+    fillRect(m, 17, 12, 6, 1, 2);
+    fillRect(m, 18, 4, 4, 1, 7);
+    fillRect(m, 17, 15, 6, 1, 2);
+  }),
+  makeArena('graveyard', '月夜墓園', '薄霧中有彈跳蘑菇與斷裂墓台，高處可俯瞰全場，兩側還有墓碑掩體，低墓台可從地面跳上。', {
+    sky: ['#0c1020', '#1c2440', '#3a4468'],
+    top: '#3d4a3a', fill: '#2a2430', accent: '#c9d4ff', hazard: 'fog', slip: 1
+  }, (m) => {
+    ground(m, 2, 1);
+    fillRect(m, 5, 15, 5, 1, 2); fillRect(m, 30, 15, 5, 1, 2);
+    fillRect(m, 6, 13, 3, 1, 7); fillRect(m, 31, 13, 3, 1, 7);
+    fillRect(m, 11, 13, 6, 1, 2); fillRect(m, 23, 13, 6, 1, 2);
+    fillRect(m, 4, 10, 6, 1, 2); fillRect(m, 30, 10, 6, 1, 2);
+    fillRect(m, 15, 8, 10, 1, 2);
+    fillRect(m, 18, 5, 4, 1, 7);
+    fillRect(m, 8, 6, 4, 1, 2); fillRect(m, 28, 6, 4, 1, 2);
+    fillRect(m, 2, 16, 2, 3, 1); fillRect(m, 36, 16, 2, 3, 1);
+    fillRect(m, 17, 15, 6, 1, 2);
+  })
+];
+
+function arenaById(id) {
+  return ARENAS.find((a) => a.id === id) || ARENAS[0];
+}
+
+function defaultSave() {
+  return {
+    coins: 200,
+    name: 'Knight',
+    charId: CHARACTERS[0].id,
+    arenaId: ARENAS[0].id,
+    skins: { [CHARACTERS[0].id]: CHARACTERS[0].id + '-default' },
+    owned: CHARACTERS.map((c) => c.id + '-default')
+  };
+}
+
+function loadSave() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null');
+    if (!raw) return defaultSave();
+    const base = defaultSave();
+    return Object.assign(base, raw, {
+      skins: Object.assign({}, base.skins, raw.skins || {}),
+      owned: Array.isArray(raw.owned) ? raw.owned : base.owned
+    });
+  } catch {
+    return defaultSave();
+  }
+}
+function writeSave(save) {
+  localStorage.setItem(SAVE_KEY, JSON.stringify(save));
+}
