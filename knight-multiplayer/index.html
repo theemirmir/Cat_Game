@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pixel Knight Arena</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' fill='%23151c2b'/><rect x='4' y='3' width='8' height='10' fill='%23f0b429'/></svg>">
+</head>
+<body>
+  <div id="app">
+    <div class="topbar">
+      <div class="brand">
+        <h1>Pixel Knight Arena</h1>
+        <p>多人像素騎士對戰 · 二十位英雄 · 六座競技場</p>
+      </div>
+      <div class="coins" id="coin-label">金幣 0</div>
+    </div>
+
+    <div id="menu">
+      <div class="tabs">
+        <button class="tab active" data-tab="play">對戰</button>
+        <button class="tab" data-tab="chars">角色</button>
+        <button class="tab" data-tab="arenas">競技場</button>
+        <button class="tab" data-tab="skins">造型</button>
+      </div>
+
+      <section class="panel view" id="view-play">
+        <div class="row">
+          <label class="field">名稱
+            <input id="name-input" type="text" maxlength="16" placeholder="Knight" autocomplete="off">
+          </label>
+        </div>
+        <p class="hint">選擇模式後開戰。電腦對手會使用各自的技能。本機雙人可同鍵盤對打。</p>
+        <div class="mode" id="mode-row">
+          <button class="ghost active" data-mode="bots">對戰電腦</button>
+          <button class="ghost" data-mode="local2p">本機雙人</button>
+          <button class="ghost" data-mode="online">線上大廳</button>
+        </div>
+        <div class="row" style="margin-top:14px">
+          <button class="play" id="start-btn">開始對戰</button>
+          <button class="ghost hidden" id="create-lobby">建立大廳</button>
+          <button class="ghost hidden" id="refresh-lobby">重新整理</button>
+        </div>
+        <div id="lobby-box" class="hidden" style="margin-top:12px">
+          <p class="hint" id="lobby-status">線上模式需要執行 knight-multiplayer/server.js。</p>
+          <div id="lobby-list"></div>
+        </div>
+        <p class="hint" id="loadout-line" style="margin-top:12px"></p>
+        <p class="hint">操作：A/D 移動 · W/空白 跳躍 · Shift 衝刺 · J 普攻 · K 技能 · L 絕招。雙人第二位：方向鍵、Enter 跳、右 Shift 衝刺、數字鍵 1/2/3 攻擊。</p>
+      </section>
+
+      <section class="panel view hidden" id="view-chars">
+        <div class="detail">
+          <div class="preview"><canvas id="char-preview" width="280" height="320"></canvas></div>
+          <div>
+            <h2 id="char-name">角色</h2>
+            <p class="hint" id="char-title"></p>
+            <div id="char-abilities"></div>
+          </div>
+        </div>
+        <div class="grid" id="char-grid"></div>
+      </section>
+
+      <section class="panel view hidden" id="view-arenas">
+        <div class="grid" id="arena-grid"></div>
+        <p class="hint" id="arena-desc"></p>
+      </section>
+
+      <section class="panel view hidden" id="view-skins">
+        <p class="hint">先選角色，再購買或裝備造型。每位英雄有五套外觀：原裝、鎏金、夜行、幻彩與神話。除了換色，也會加上披風、肩甲、武器飾件、光環或冠冕。把滑鼠移到卡片上，上方大圖會先預覽。</p>
+        <div class="detail" style="margin-bottom:12px">
+          <div class="preview"><canvas id="skin-preview" width="280" height="320"></canvas></div>
+          <div>
+            <h2 id="skin-char-name">造型</h2>
+            <p class="hint" id="skin-char-title"></p>
+            <p class="hint" id="skin-equipped-line"></p>
+          </div>
+        </div>
+        <div class="row" style="margin-bottom:12px">
+          <label class="field">角色
+            <select id="skin-char"></select>
+          </label>
+        </div>
+        <p class="hint" id="shop-status"></p>
+        <div class="grid" id="skin-grid"></div>
+      </section>
+    </div>
+
+    <div id="game-wrap" class="hidden">
+      <canvas id="game" width="1280" height="720"></canvas>
+      <div id="touch-pad" class="touch-pad">
+        <div class="touch-move">
+          <button type="button" data-hold="a">左</button>
+          <button type="button" data-hold="d">右</button>
+        </div>
+        <div class="touch-actions">
+          <button type="button" data-tap="w">跳</button>
+          <button type="button" data-tap="shift">衝</button>
+          <button type="button" data-tap="j">攻</button>
+          <button type="button" data-tap="k">技</button>
+          <button type="button" data-tap="l">絕</button>
+        </div>
+      </div>
+      <div id="banner" class="banner hidden"></div>
+      <div class="hud">
+        <div>
+          <div class="roster" id="roster"></div>
+          <p class="hint" id="match-line"></p>
+        </div>
+        <button class="ghost" id="leave-btn">返回大廳</button>
+      </div>
+    </div>
+  </div>
+  <script src="js/data.js"></script>
+  <script src="js/models.js"></script>
+  <script src="js/engine.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
