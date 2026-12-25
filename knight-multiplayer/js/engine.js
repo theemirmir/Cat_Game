@@ -1,0 +1,697 @@
+'use strict';
+
+const GRAV = 1750;
+const VIEW_W = 1280;
+const VIEW_H = 720;
+
+function tileAt(map, tx, ty) {
+  if (ty < 0 || ty >= MAP_H || tx < 0 || tx >= MAP_W) return 1;
+  return map[ty][tx];
+}
+function solidAt(map, x, y) {
+  const t = tileAt(map, Math.floor(x / TILE), Math.floor(y / TILE));
+  return t === 1 || t === 2 || t === 3 || t === 5 || t === 6 || t === 7 || t === 8;
+}
+function tileKind(map, x, y) {
+  return tileAt(map, Math.floor(x / TILE), Math.floor(y / TILE));
+}
+
+function spawnPoints(arena) {
+  if (arena && arena.id === 'temple') {
+    return [
+      { x: 5 * TILE, y: 16 * TILE },
+      { x: 34 * TILE, y: 16 * TILE },
+      { x: 9 * TILE, y: 10 * TILE },
+      { x: 30 * TILE, y: 10 * TILE },
+      { x: 19 * TILE, y: 7 * TILE }
+    ];
+  }
+  return [
+    { x: 4 * TILE, y: (MAP_H - 4) * TILE },
+    { x: 35 * TILE, y: (MAP_H - 4) * TILE },
+    { x: 10 * TILE, y: 14 * TILE },
+    { x: 29 * TILE, y: 14 * TILE },
+    { x: 19 * TILE, y: 10 * TILE }
+  ];
+}
+
+function makeFighter(opts) {
+  const ch = charById(opts.charId);
+  const sp = opts.spawn || spawnPoints()[0];
+  const bulk = ch.model === 'golem' || ch.model === 'magma' ? 30 : ch.model === 'paladin' || ch.model === 'king' ? 26 : 24;
+  return {
+    id: opts.id,
+    name: opts.name,
+    charId: ch.id,
+    skinId: opts.skinId || skinsFor(ch.id)[0].id,
+    team: opts.team || 0,
+    ai: !!opts.ai,
+    local: !!opts.local,
+    x: sp.x,
+    y: sp.y,
+    vx: 0,
+    vy: 0,
+    facing: opts.facing || 1,
+    w: bulk,
+    h: ch.model === 'lancer' ? 56 : ch.model === 'golem' || ch.model === 'magma' ? 54 : 50,
+    hp: ch.hp,
+    maxHp: ch.hp,
+    alive: true,
+    onGround: false,
+    jumps: 0,
+    pose: 'idle',
+    anim: 0,
+    slashT: 0,
+    dashT: 0,
+    skillCd: 0,
+    ultCd: 0,
+    atkCd: 0,
+    invuln: 0,
+    stun: 0,
+    slow: 0,
+    freeze: 0,
+    poison: 0,
+    burn: 0,
+    shield: 0,
+    armor: 0,
+    stealth: 0,
+    buff: 0,
+    reflect: 0,
+    combo: 0,
+    shots: 0,
+    kills: 0,
+    coyote: 0
+  };
+}
+
+function maxJumps(f) {
+  return charById(f.charId).passive.name === '三疊跳' ? 3 : 2;
+}
+
+function hurt(target, amount, src, knock) {
+  if (!target.alive || target.invuln > 0) return;
+  if (target.reflect > 0 && src && src !== target) {
+    hurt(src, Math.ceil(amount * 0.45), target, 80);
+  }
+  let dmg = amount;
+  if (target.armor > 0) dmg *= 0.6;
+  if (target.shield > 0) {
+    target.shield -= dmg;
+    dmg *= 0.25;
+    if (target.shield < 0) target.shield = 0;
+  }
+  if (src && charById(src.charId).id === 'solar-cleric' && target.hp < target.maxHp * 0.4) dmg *= 1.25;
+  if (src && charById(src.charId).id === 'shadow-rogue') {
+    const behind = (src.facing > 0 && src.x < target.x) || (src.facing < 0 && src.x > target.x);
+    if (behind) dmg *= 1.4;
+  }
+  if (src && src.buff > 0) dmg *= 1.25;
+  if (src && src.stealth > 0) dmg *= 1.35;
+  target.hp -= Math.max(1, Math.round(dmg));
+  target.invuln = 0.18;
+  const dir = src ? Math.sign(target.x - src.x) || src.facing : 1;
+  const resist = charById(target.charId).id === 'iron-golem' ? 0.45 : 1;
+  target.vx += dir * (knock || 180) * resist;
+  target.vy -= 80;
+  if (src && charById(src.charId).id === 'frost-lancer') target.slow = Math.max(target.slow, 0.8);
+  if (src && charById(src.charId).id === 'venom-assassin') target.poison = Math.max(target.poison, 2.4);
+  if (charById(target.charId).id === 'crystal-guard' && src && src !== target) {
+    src.hp -= 2;
+    if (src.hp <= 0) {
+      src.hp = 0;
+      src.alive = false;
+    }
+  }
+  if (target.hp <= 0) {
+    target.hp = 0;
+    target.alive = false;
+    if (src) {
+      src.kills += 1;
+      if (charById(src.charId).id === 'bone-reaper') src.hp = Math.min(src.maxHp, src.hp + 18);
+    }
+  }
+}
+
+function addProj(state, p) {
+  state.projectiles.push(Object.assign({
+    x: 0, y: 0, vx: 0, vy: 0, w: 10, h: 6, life: 1.2, dmg: 8, owner: null,
+    color: '#fff', grav: 0, bounce: 0, kind: 'shot'
+  }, p));
+}
+
+function addZone(state, z) {
+  state.zones.push(Object.assign({ x: 0, y: 0, w: 40, h: 20, life: 1, dmg: 0, owner: null, kind: 'zone', color: '#fff' }, z));
+}
+
+function melee(state, f, range, dmg, knock, onHit) {
+  const hx = f.facing > 0 ? f.x : f.x - range;
+  for (const o of state.fighters) {
+    if (o === f || !o.alive) continue;
+    if (o.x + o.w > hx && o.x < hx + range && Math.abs((o.y - o.h / 2) - (f.y - f.h / 2)) < 36) {
+      hurt(o, dmg, f, knock);
+      if (onHit) onHit(o);
+    }
+  }
+}
+
+function nearestEnemy(state, f) {
+  let best = null, bd = 1e9;
+  for (const o of state.fighters) {
+    if (o === f || !o.alive) continue;
+    const d = Math.hypot(o.x - f.x, o.y - f.y);
+    if (d < bd) { bd = d; best = o; }
+  }
+  return best;
+}
+
+function useAttack(state, f) {
+  if (!f.alive || f.atkCd > 0 || f.stun > 0 || f.freeze > 0) return;
+  const id = f.charId;
+  f.pose = 'slash';
+  f.slashT = 0.22;
+  f.atkCd = 0.38;
+  if (id === 'storm-archer') {
+    f.shots += 1;
+    addProj(state, { x: f.x + f.facing * 16, y: f.y - 30, vx: f.facing * 520, vy: -20, owner: f, dmg: 7, color: '#c9b6ff', life: 1.1 });
+    if (f.shots % 3 === 0) {
+      const n = nearestEnemy(state, f);
+      if (n) addProj(state, { x: f.x, y: f.y - 30, vx: Math.sign(n.x - f.x) * 420, vy: -40, owner: f, dmg: 6, color: '#ffe56a' });
+    }
+  } else if (id === 'tide-mage') {
+    addProj(state, { x: f.x + f.facing * 14, y: f.y - 28, vx: f.facing * 380, owner: f, dmg: 8, color: '#7ae0ff', w: 12, h: 12 });
+  } else if (id === 'solar-cleric') {
+    addProj(state, { x: f.x + f.facing * 14, y: f.y - 30, vx: f.facing * 460, owner: f, dmg: 8, color: '#ffe98a' });
+  } else if (id === 'phantom-bard') {
+    addProj(state, { x: f.x + f.facing * 12, y: f.y - 28, vx: f.facing * 340, vy: -80, owner: f, dmg: 7, color: '#f0a0ff', bounce: 1, grav: 200 });
+  } else if (id === 'void-walker') {
+    addProj(state, { x: f.x + f.facing * 12, y: f.y - 30, vx: f.facing * 400, owner: f, dmg: 8, color: '#9a7aff' });
+  } else if (id === 'bloom-alchemist') {
+    addProj(state, { x: f.x + f.facing * 10, y: f.y - 34, vx: f.facing * 280, vy: -220, owner: f, dmg: 9, color: '#9dffb0', grav: 700, kind: 'flask' });
+  } else if (id === 'frost-lancer') melee(state, f, 62, 8, 160, (o) => { o.slow = Math.max(o.slow, 0.9); });
+  else if (id === 'ember-paladin') { melee(state, f, 42, 11, 220, (o) => { o.slow = Math.max(o.slow, 1.1); o.burn = Math.max(o.burn, 0.45); }); }
+  else if (id === 'shadow-rogue') {
+    melee(state, f, 32, 6, 90);
+    f.combo = 0.12;
+    f.atkCd = 0.42;
+  }
+  else if (id === 'bone-reaper') melee(state, f, 50, 10, 200);
+  else if (id === 'iron-golem' || id === 'magma-brute') melee(state, f, 38, 12, 260);
+  else if (id === 'venom-assassin') melee(state, f, 34, 7, 120);
+  else melee(state, f, 40, 9, 180);
+}
+
+function useSkill(state, f) {
+  if (!f.alive || f.skillCd > 0 || f.stun > 0 || f.freeze > 0) return;
+  const id = f.charId;
+  f.skillCd = 4.2;
+  f.pose = 'skill';
+  f.slashT = 0.28;
+  if (id === 'bloom-alchemist') {
+    f.buff = 3;
+    if (Math.random() < 0.5) f.hp = Math.min(f.maxHp, f.hp + 8);
+    else f.shield = 12;
+  }
+  if (id === 'horned-knight') {
+    f.dashT = 0.24; f.vx = f.facing * 640; f.armor = 0.9;
+    melee(state, f, 54, 12, 340);
+  } else if (id === 'ember-paladin') {
+    f.shield = 18; f.armor = 2.2;
+    addZone(state, { x: f.x - 34, y: f.y - 52, w: 68, h: 52, life: 2.2, dmg: 4, owner: f, kind: 'burnaura', color: '#ffb347' });
+  } else if (id === 'frost-lancer') {
+    f.dashT = 0.22; f.vx = f.facing * 600;
+    addZone(state, { x: f.facing > 0 ? f.x - 10 : f.x - 90, y: f.y - 18, w: 100, h: 18, life: 1.5, dmg: 3, owner: f, kind: 'freeze', color: '#b9f0ff' });
+  } else if (id === 'storm-archer') {
+    f.vy = -740; f.jumps = 1;
+    addZone(state, { x: f.x - 70, y: f.y - 70, w: 140, h: 90, life: 0.28, dmg: 10, owner: f, kind: 'bolt', color: '#c9b6ff' });
+  } else if (id === 'shadow-rogue') {
+    const n = nearestEnemy(state, f);
+    if (n) { f.x = n.x - n.facing * 30; f.y = n.y; f.facing = n.facing; f.invuln = 0.22; f.stealth = Math.max(f.stealth, 0.35); }
+  } else if (id === 'grove-druid') {
+    const n = nearestEnemy(state, f);
+    if (n) { n.vx += Math.sign(f.x - n.x) * 420; hurt(n, 6, f, 40); }
+  } else if (id === 'iron-golem') {
+    addZone(state, { x: f.x - 70, y: f.y - 20, w: 140, h: 24, life: 0.25, dmg: 12, owner: f, kind: 'slam', color: '#c5ced8' });
+  } else if (id === 'sky-monk') {
+    f.vy = -680; melee(state, f, 36, 11, 280);
+  } else if (id === 'tide-mage') {
+    for (const o of state.fighters) if (o !== f && o.alive && Math.abs(o.x - f.x) < 120) { o.vx += f.facing * 380; hurt(o, 7, f, 80); }
+  } else if (id === 'bone-reaper') {
+    const n = nearestEnemy(state, f);
+    if (n && Math.abs(n.x - f.x) < 90) { hurt(n, 10, f, 40); f.hp = Math.min(f.maxHp, f.hp + 10); }
+  } else if (id === 'crystal-guard') {
+    f.reflect = 1.6;
+  } else if (id === 'venom-assassin') {
+    addProj(state, { x: f.x + f.facing * 12, y: f.y - 30, vx: f.facing * 500, owner: f, dmg: 6, color: '#9dff6a', kind: 'poison' });
+  } else if (id === 'solar-cleric') {
+    addZone(state, { x: f.facing > 0 ? f.x : f.x - 160, y: f.y - 40, w: 160, h: 16, life: 0.45, dmg: 11, owner: f, kind: 'beam', color: '#ffe98a' });
+  } else if (id === 'gear-tinker') {
+    state.turrets.push({ x: f.x, y: f.y, owner: f, life: 9, cd: 0 });
+  } else if (id === 'wind-dancer') {
+    f.dashT = 0.18; f.vx = f.facing * 700; f.invuln = 0.18; melee(state, f, 46, 8, 140);
+  } else if (id === 'magma-brute') {
+    addZone(state, { x: f.x - 24, y: f.y - 70, w: 48, h: 70, life: 0.4, dmg: 13, owner: f, kind: 'erupt', color: '#ff7a2a' });
+  } else if (id === 'phantom-bard') {
+    for (const o of state.fighters) if (o !== f && o.alive && Math.hypot(o.x - f.x, o.y - f.y) < 130) o.slow = 1.6;
+  } else if (id === 'void-walker') {
+    f.x += f.facing * 140; f.invuln = 0.15;
+  } else if (id === 'crown-sovereign') {
+    for (const o of state.fighters) if (o !== f && o.alive && Math.abs(o.x - f.x) < 110 && Math.sign(o.x - f.x) === f.facing) { o.stun = 0.7; hurt(o, 6, f, 40); }
+  }
+}
+
+function useUlt(state, f) {
+  if (!f.alive || f.ultCd > 0 || f.stun > 0 || f.freeze > 0) return;
+  const id = f.charId;
+  f.ultCd = 11;
+  f.pose = 'skill';
+  if (id === 'horned-knight') {
+    f.buff = 4;
+    addZone(state, { x: f.x - 6, y: f.y - 58, w: 8, h: 58, life: 4, dmg: 0, owner: f, kind: 'banner', color: '#f2c43a' });
+    addZone(state, { x: f.x - 88, y: f.y - 44, w: 176, h: 54, life: 0.32, dmg: 14, owner: f, kind: 'slam', color: '#9ad0ff' });
+  } else if (id === 'ember-paladin') {
+    for (let i = -1; i <= 1; i++) addZone(state, { x: f.x + i * 70 - 14, y: f.y - 96, w: 28, h: 96, life: 0.75, dmg: 12, owner: f, kind: 'pillar', color: '#ff7a2a' });
+  } else if (id === 'frost-lancer') {
+    addZone(state, { x: f.x - 18, y: f.y - 108, w: 36, h: 108, life: 0.65, dmg: 14, owner: f, kind: 'pillar', color: '#d7f6ff' });
+    for (const o of state.fighters) if (o !== f && o.alive && Math.abs(o.x - f.x) < 42) o.vy = -520;
+  } else if (id === 'storm-archer') {
+    addZone(state, { x: f.x - 90, y: 36, w: 180, h: 26, life: 1.4, dmg: 0, owner: f, kind: 'cloud', color: '#ffe56a' });
+    for (const o of state.fighters) if (o !== f && o.alive) addZone(state, { x: o.x - 10, y: o.y - 130, w: 20, h: 130, life: 0.4, dmg: 12, owner: f, kind: 'bolt', color: '#ffe56a' });
+  } else if (id === 'shadow-rogue') {
+    f.stealth = 3.2; f.buff = 3.2;
+    addZone(state, { x: f.x - 70, y: f.y - 50, w: 140, h: 56, life: 3.2, dmg: 0, owner: f, kind: 'smoke', color: '#8f7cff' });
+  } else if (id === 'grove-druid') {
+    f.hp = Math.min(f.maxHp, f.hp + 22);
+    addZone(state, { x: f.x - 70, y: f.y - 50, w: 140, h: 60, life: 1.2, dmg: 6, owner: f, kind: 'pollen', color: '#b6ff7a' });
+  } else if (id === 'iron-golem') {
+    f.armor = 4;
+  } else if (id === 'sky-monk') {
+    f.spin = 1.1;
+  } else if (id === 'tide-mage') {
+    f.shield = 28;
+    f.bubble = 1;
+  } else if (id === 'bone-reaper') {
+    f.spin = 0.9;
+  } else if (id === 'crystal-guard') {
+    for (let i = 0; i < 8; i++) {
+      const a = (Math.PI * 2 * i) / 8;
+      addProj(state, { x: f.x, y: f.y - 28, vx: Math.cos(a) * 320, vy: Math.sin(a) * 320, owner: f, dmg: 7, color: '#9af0ff', life: 0.7 });
+    }
+  } else if (id === 'venom-assassin') {
+    f.stealth = 2.6; f.buff = 2;
+  } else if (id === 'solar-cleric') {
+    addZone(state, { x: f.x - 60, y: f.y - 20, w: 120, h: 24, life: 4, dmg: 0, owner: f, kind: 'heal', color: '#ffe98a' });
+  } else if (id === 'gear-tinker') {
+    state.mines.push({ x: f.x + f.facing * 30, y: f.y, owner: f, life: 8, arm: 0.6 });
+  } else if (id === 'wind-dancer') {
+    state.tornadoes.push({ x: f.x, y: f.y - 20, vx: f.facing * 140, owner: f, life: 2.4 });
+  } else if (id === 'magma-brute') {
+    addZone(state, { x: f.x - 50, y: f.y - 10, w: 100, h: 14, life: 3.2, dmg: 5, owner: f, kind: 'magma', color: '#ff7a2a' });
+  } else if (id === 'phantom-bard') {
+    for (const o of state.fighters) if (o !== f && o.alive && Math.hypot(o.x - f.x, o.y - f.y) < 150) { o.stun = 0.9; hurt(o, 8, f, 60); }
+  } else if (id === 'void-walker') {
+    addZone(state, { x: f.x - 80, y: f.y - 80, w: 160, h: 100, life: 1.6, dmg: 4, owner: f, kind: 'well', color: '#9a7aff' });
+  } else if (id === 'bloom-alchemist') {
+    addZone(state, { x: f.x - 70, y: f.y - 50, w: 140, h: 60, life: 0.4, dmg: 15, owner: f, kind: 'slam', color: '#9dffb0' });
+  } else if (id === 'crown-sovereign') {
+    f.buff = 5; f.armor = 2;
+    addZone(state, { x: f.x - 90, y: f.y - 40, w: 180, h: 50, life: 0.35, dmg: 10, owner: f, kind: 'slam', color: '#ffe27a' });
+  }
+}
+
+function collideMove(map, f, dt, slip) {
+  f.x += f.vx * dt;
+  const dir = Math.sign(f.vx);
+  if (dir) {
+    const edge = dir > 0 ? f.x + f.w / 2 : f.x - f.w / 2;
+    if (solidAt(map, edge, f.y - 8) || solidAt(map, edge, f.y - f.h + 8)) {
+      f.x = dir > 0 ? Math.floor(edge / TILE) * TILE - f.w / 2 - 0.01 : (Math.floor(edge / TILE) + 1) * TILE + f.w / 2 + 0.01;
+      f.vx = 0;
+      f.wall = dir;
+    } else f.wall = 0;
+  }
+  f.y += f.vy * dt;
+  f.onGround = false;
+  if (f.vy >= 0) {
+    if (solidAt(map, f.x - 8, f.y) || solidAt(map, f.x + 8, f.y)) {
+      f.y = Math.floor(f.y / TILE) * TILE - 0.01;
+      f.vy = 0;
+      f.onGround = true;
+      f.jumps = 0;
+      f.coyote = 0.08;
+    }
+  } else if (solidAt(map, f.x, f.y - f.h)) {
+    f.y = (Math.floor((f.y - f.h) / TILE) + 1) * TILE + f.h;
+    f.vy = 0;
+  }
+  const kind = tileKind(map, f.x, f.y + 1);
+  if (f.onGround && kind === 5) f.vx += 80;
+  if (f.onGround && kind === 6) f.vx -= 80;
+  if (f.onGround && kind === 7) f.vy = -780;
+  if (f.onGround && slip < 1) f.vx *= 0.92;
+}
+
+function controlFighter(state, f, input, dt) {
+  if (!f.alive) return;
+  const ch = charById(f.charId);
+  if (f.stun > 0 || f.freeze > 0) {
+    f.vx *= 0.8;
+    return;
+  }
+  const slowMul = f.slow > 0 ? 0.55 : 1;
+  const speed = ch.speed * slowMul * (f.buff > 0 ? 1.2 : 1);
+  if (f.dashT <= 0) {
+    f.vx = input.ax * speed;
+    if (input.ax) f.facing = input.ax > 0 ? 1 : -1;
+  }
+  if (ch.id === 'tide-mage' && !f.onGround) f.vx = input.ax * speed * 1.15;
+  if (ch.id === 'crown-sovereign') {
+    for (const o of state.fighters) if (o !== f && o.alive && Math.hypot(o.x - f.x, o.y - f.y) < 90) o.slow = Math.max(o.slow, 0.15);
+  }
+  if (input.jump) {
+    if (f.onGround || f.coyote > 0) {
+      f.vy = -ch.jump;
+      f.onGround = false;
+      f.jumps = 1;
+    } else if (f.wall && f.jumps < maxJumps(f)) {
+      f.vy = -ch.jump * 0.92;
+      f.vx = -f.wall * speed * 1.2;
+      f.facing = -f.wall;
+      f.jumps += 1;
+    } else if (f.jumps < maxJumps(f)) {
+      f.vy = -ch.jump * 0.9;
+      f.jumps += 1;
+    }
+  }
+  if (ch.id === 'wind-dancer' && input.jumpHold && f.vy > 0) f.vy *= 0.86;
+  if (ch.id === 'void-walker' && f.vy > 0) f.vy *= 0.92;
+  if (input.dash && f.dashT <= 0) {
+    f.dashT = 0.16;
+    f.vx = f.facing * 560;
+    f.vy = 0;
+    if (ch.id === 'horned-knight') f.armor = 0.6;
+  }
+  if (input.atk) useAttack(state, f);
+  if (input.skill) useSkill(state, f);
+  if (input.ult) useUlt(state, f);
+}
+
+function aiInput(state, f) {
+  const t = nearestEnemy(state, f);
+  const input = { ax: 0, jump: false, jumpHold: false, dash: false, atk: false, skill: false, ult: false };
+  if (!t) return input;
+  const dx = t.x - f.x;
+  input.ax = Math.abs(dx) > 28 ? Math.sign(dx) : 0;
+  if (t.y < f.y - 30 || (!f.onGround && f.wall)) input.jump = Math.random() < 0.08;
+  if (Math.abs(dx) < 70 && Math.abs(t.y - f.y) < 40) input.atk = true;
+  if (Math.abs(dx) < 160 && f.skillCd <= 0 && Math.random() < 0.03) input.skill = true;
+  if (f.ultCd <= 0 && Math.random() < 0.01) input.ult = true;
+  if (Math.abs(dx) > 180 && Math.random() < 0.02) input.dash = true;
+  return input;
+}
+
+function updateWorld(state, dt) {
+  const map = state.arena.map;
+  const slip = state.arena.theme.slip;
+  for (const f of state.fighters) {
+    f.skillCd = Math.max(0, f.skillCd - dt);
+    f.ultCd = Math.max(0, f.ultCd - dt);
+    f.atkCd = Math.max(0, f.atkCd - dt);
+    f.invuln = Math.max(0, f.invuln - dt);
+    f.stun = Math.max(0, f.stun - dt);
+    f.slow = Math.max(0, f.slow - dt);
+    f.freeze = Math.max(0, f.freeze - dt);
+    f.dashT = Math.max(0, f.dashT - dt);
+    f.slashT = Math.max(0, f.slashT - dt);
+    f.armor = Math.max(0, f.armor - dt);
+    f.stealth = Math.max(0, f.stealth - dt);
+    f.buff = Math.max(0, f.buff - dt);
+    f.reflect = Math.max(0, f.reflect - dt);
+    f.coyote = Math.max(0, f.coyote - dt);
+    const shieldBefore = f.shield;
+    f.shield = Math.max(0, f.shield - dt * 2);
+    if (f.bubble && shieldBefore > 0 && f.shield <= 0) {
+      f.bubble = 0;
+      addZone(state, { x: f.x - 50, y: f.y - 50, w: 100, h: 60, life: 0.25, dmg: 12, owner: f, kind: 'slam', color: '#7ae0ff' });
+    }
+    if (f.poison > 0) { f.poison -= dt; f.hp -= 4 * dt; }
+    if (f.burn > 0) { f.burn -= dt; f.hp -= 6 * dt; }
+    if (charById(f.charId).id === 'grove-druid' && f.alive) f.hp = Math.min(f.maxHp, f.hp + 2.2 * dt);
+    if (charById(f.charId).id === 'magma-brute' && f.hp < f.maxHp * 0.4) {
+      for (const o of state.fighters) if (o !== f && o.alive && Math.hypot(o.x - f.x, o.y - f.y) < 50) o.burn = Math.max(o.burn, 0.3);
+    }
+    if (f.combo > 0) {
+      f.combo -= dt;
+      if (f.combo <= 0) melee(state, f, 36, 6, 110);
+    }
+    if (f.spin > 0) {
+      f.spin -= dt;
+      melee(state, f, 48, 5, 80);
+    }
+    if (charById(f.charId).id === 'ember-paladin' && f.alive && Math.abs(f.vx) > 40 && Math.random() < 0.35) {
+      addZone(state, { x: f.x - 4, y: f.y - 6, w: 8, h: 6, life: 0.28, dmg: 0, owner: f, kind: 'spark', color: '#ffb347' });
+    }
+    if (f.hp <= 0) f.alive = false;
+    if (!f.alive) continue;
+    if (f.remote) {
+      f.anim += dt;
+      continue;
+    }
+    const input = f.ai ? aiInput(state, f) : (state.inputs[f.id] || { ax: 0 });
+    controlFighter(state, f, input, dt);
+    const gravMul = charById(f.charId).id === 'void-walker' ? 0.72 : 1;
+    if (f.dashT <= 0) f.vy += GRAV * gravMul * dt;
+    if (state.arena.theme.hazard === 'wind' && f.x > 17 * TILE && f.x < 23 * TILE) f.vy -= 900 * dt;
+    collideMove(map, f, dt, slip);
+    if (state.arena.theme.hazard === 'lava' && tileKind(map, f.x, f.y + 1) === 8) {
+      f.burn = Math.max(f.burn, 0.25);
+    }
+    if (f.y > VIEW_H + 40) {
+      f.hp -= 20;
+      const sp = spawnPoints(state.arena)[0];
+      f.x = sp.x; f.y = sp.y; f.vy = 0;
+      if (f.hp <= 0) f.alive = false;
+    }
+    f.anim += dt;
+    const moving = Math.abs(f.vx) > 20;
+    if (f.slashT > 0) f.pose = f.pose === 'skill' ? 'skill' : 'slash';
+    else if (f.dashT > 0) f.pose = 'dash';
+    else if (!f.onGround) f.pose = 'jump';
+    else f.pose = moving ? 'run' : 'idle';
+    if (state.inputs[f.id]) {
+      state.inputs[f.id].jump = false;
+      state.inputs[f.id].dash = false;
+      state.inputs[f.id].atk = false;
+      state.inputs[f.id].skill = false;
+      state.inputs[f.id].ult = false;
+    }
+  }
+
+  for (const p of state.projectiles) {
+    p.life -= dt;
+    p.vy += (p.grav || 0) * dt;
+    p.x += p.vx * dt;
+    p.y += p.vy * dt;
+    if (solidAt(map, p.x, p.y)) {
+      if (p.bounce > 0) { p.vx *= -1; p.bounce -= 1; }
+      else p.life = 0;
+    }
+    for (const o of state.fighters) {
+      if (!o.alive || o === p.owner) continue;
+      if (Math.abs(o.x - p.x) < 18 && Math.abs(o.y - 24 - p.y) < 28) {
+        if (o.reflect > 0) { p.vx *= -1; p.owner = o; }
+        else {
+          hurt(o, p.dmg, p.owner, 140);
+          if (p.kind === 'poison' || p.kind === 'flask') o.poison = Math.max(o.poison, 2);
+          p.life = 0;
+        }
+      }
+    }
+  }
+  state.projectiles = state.projectiles.filter((p) => p.life > 0);
+
+  for (const z of state.zones) {
+    z.life -= dt;
+    if (z.kind === 'heal' && z.owner && z.owner.alive && Math.abs(z.owner.x - (z.x + z.w / 2)) < 70) {
+      z.owner.hp = Math.min(z.owner.maxHp, z.owner.hp + 10 * dt);
+    }
+    if (z.kind === 'well') {
+      for (const o of state.fighters) {
+        if (!o.alive || o === z.owner) continue;
+        o.vx += Math.sign(z.x + z.w / 2 - o.x) * 260 * dt;
+      }
+    }
+    if (z.dmg) {
+      z.tick = (z.tick || 0) - dt;
+      if (z.tick <= 0) {
+        z.tick = 0.25;
+        for (const o of state.fighters) {
+          if (!o.alive || o === z.owner) continue;
+          if (o.x > z.x && o.x < z.x + z.w && o.y > z.y && o.y - o.h < z.y + z.h) {
+            hurt(o, z.dmg, z.owner, 80);
+            if (z.kind === 'freeze') o.freeze = 0.45;
+            if (z.kind === 'burnaura' || z.kind === 'magma' || z.kind === 'pillar') o.burn = 0.6;
+          }
+        }
+      }
+    }
+  }
+  state.zones = state.zones.filter((z) => z.life > 0);
+
+  for (const t of state.turrets) {
+    t.life -= dt;
+    t.cd -= dt;
+    const n = nearestEnemy(state, t.owner);
+    if (n && t.cd <= 0) {
+      t.cd = 0.55;
+      addProj(state, { x: t.x, y: t.y - 24, vx: Math.sign(n.x - t.x) * 380, owner: t.owner, dmg: 5, color: '#ffcc66' });
+    }
+  }
+  state.turrets = state.turrets.filter((t) => t.life > 0);
+
+  for (const m of state.mines) {
+    m.life -= dt;
+    m.arm -= dt;
+    if (m.arm <= 0) {
+      for (const o of state.fighters) {
+        if (!o.alive || o === m.owner) continue;
+        if (Math.hypot(o.x - m.x, o.y - m.y) < 36) {
+          addZone(state, { x: m.x - 40, y: m.y - 40, w: 80, h: 50, life: 0.2, dmg: 14, owner: m.owner, kind: 'slam', color: '#ffcc66' });
+          m.life = 0;
+        }
+      }
+    }
+  }
+  state.mines = state.mines.filter((m) => m.life > 0);
+
+  for (const t of state.tornadoes) {
+    t.life -= dt;
+    t.x += t.vx * dt;
+    for (const o of state.fighters) {
+      if (!o.alive || o === t.owner) continue;
+      if (Math.abs(o.x - t.x) < 28 && Math.abs(o.y - t.y) < 50) {
+        o.vy = -200;
+        hurt(o, 3, t.owner, 40);
+      }
+    }
+  }
+  state.tornadoes = state.tornadoes.filter((t) => t.life > 0);
+
+  const living = state.fighters.filter((f) => f.alive);
+  if (state.phase === 'playing' && living.length <= 1) {
+    state.phase = 'results';
+    state.winner = living[0] || null;
+  }
+}
+
+function drawArena(ctx, arena, time) {
+  const th = arena.theme;
+  const g = ctx.createLinearGradient(0, 0, 0, VIEW_H);
+  g.addColorStop(0, th.sky[0]);
+  g.addColorStop(0.55, th.sky[1]);
+  g.addColorStop(1, th.sky[2]);
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, VIEW_W, VIEW_H);
+  if (arena.id === 'graveyard') {
+    ctx.fillStyle = 'rgba(200,210,255,0.08)';
+    ctx.fillRect(0, 400, VIEW_W, 200);
+  }
+  if (arena.id === 'temple') {
+    ctx.fillStyle = 'rgba(255,255,255,0.18)';
+    ctx.fillRect(560, 80, 160, 500);
+  }
+  for (let y = 0; y < MAP_H; y++) {
+    for (let x = 0; x < MAP_W; x++) {
+      const t = arena.map[y][x];
+      if (!t) continue;
+      const px0 = x * TILE, py0 = y * TILE;
+      if (t === 4) {
+        ctx.fillStyle = '#1a2038';
+        ctx.fillRect(px0, py0, TILE, TILE);
+        continue;
+      }
+      if (t === 8) {
+        ctx.fillStyle = '#ff5a1a';
+        ctx.fillRect(px0, py0, TILE, TILE);
+        ctx.fillStyle = '#ffd27a';
+        ctx.fillRect(px0 + 6, py0 + 8 + Math.sin(time * 4 + x) * 3, 8, 4);
+        continue;
+      }
+      ctx.fillStyle = t === 2 || t === 3 ? th.top : th.fill;
+      if (t === 5 || t === 6) ctx.fillStyle = '#2a3358';
+      if (t === 7) ctx.fillStyle = '#d45ad4';
+      ctx.fillRect(px0, py0, TILE, TILE);
+      ctx.fillStyle = th.accent;
+      if (t === 2 || t === 3) ctx.fillRect(px0, py0, TILE, 5);
+      if (t === 5) { ctx.fillStyle = '#5ad0ff'; ctx.fillRect(px0 + 8, py0 + 14, 16, 4); }
+      if (t === 6) { ctx.fillStyle = '#ff7ad0'; ctx.fillRect(px0 + 8, py0 + 14, 16, 4); }
+    }
+  }
+}
+
+function drawWorld(ctx, state, time) {
+  drawArena(ctx, state.arena, time);
+  for (const z of state.zones) {
+    ctx.globalAlpha = 0.45;
+    ctx.fillStyle = z.color;
+    ctx.fillRect(z.x, z.y, z.w, z.h);
+    ctx.globalAlpha = 1;
+  }
+  for (const t of state.turrets) {
+    ctx.fillStyle = '#c47a32';
+    ctx.fillRect(t.x - 8, t.y - 28, 16, 20);
+  }
+  for (const m of state.mines) {
+    ctx.fillStyle = '#ffcc66';
+    ctx.fillRect(m.x - 6, m.y - 8, 12, 8);
+  }
+  for (const t of state.tornadoes) {
+    ctx.strokeStyle = '#b8fff4';
+    ctx.beginPath();
+    ctx.ellipse(t.x, t.y, 16, 28, time, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+  for (const p of state.projectiles) {
+    ctx.fillStyle = p.color;
+    ctx.fillRect(p.x, p.y, p.w, p.h);
+  }
+  for (const f of state.fighters) {
+    if (!f.alive && state.phase === 'playing') continue;
+    drawFighterModel(ctx, f, time);
+    ctx.fillStyle = 'rgba(0,0,0,0.55)';
+    ctx.fillRect(f.x - 16, f.y - f.h - 12, 32, 5);
+    ctx.fillStyle = f.hp / f.maxHp > 0.35 ? '#3dd68c' : '#ff6b6b';
+    ctx.fillRect(f.x - 16, f.y - f.h - 12, 32 * Math.max(0, f.hp / f.maxHp), 5);
+    ctx.fillStyle = '#fff';
+    ctx.font = '12px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(f.name, f.x, f.y - f.h - 16);
+  }
+}
+
+function createMatch(opts) {
+  const arena = arenaById(opts.arenaId);
+  const sp = spawnPoints(arena);
+  const fighters = opts.players.map((p, i) => makeFighter({
+    id: p.id,
+    name: p.name,
+    charId: p.charId,
+    skinId: p.skinId,
+    ai: p.ai,
+    local: p.local,
+    spawn: sp[i % sp.length],
+    facing: i % 2 === 0 ? 1 : -1
+  }));
+  return {
+    arena,
+    fighters,
+    projectiles: [],
+    zones: [],
+    turrets: [],
+    mines: [],
+    tornadoes: [],
+    inputs: {},
+    phase: 'playing',
+    winner: null,
+    time: 0
+  };
+}
