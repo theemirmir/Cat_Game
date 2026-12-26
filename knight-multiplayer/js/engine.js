@@ -12,11 +12,29 @@ function solidAt(map, x, y) {
   const t = tileAt(map, Math.floor(x / TILE), Math.floor(y / TILE));
   return t === 1 || t === 2 || t === 3 || t === 5 || t === 6 || t === 7 || t === 8;
 }
-function passThroughPlatform(map, x, y, feetY) {
+function isThinPlatformTile(t) {
+  return t === 2 || t === 3 || t === 5 || t === 6 || t === 7;
+}
+function passThroughPlatform(map, x, y, feetY, dropT) {
   const ty = Math.floor(y / TILE);
-  if (ty !== 15) return false;
   const t = tileAt(map, Math.floor(x / TILE), ty);
-  return (t === 2 || t === 3 || t === 5 || t === 6) && feetY > (ty + 1) * TILE;
+  if (!isThinPlatformTile(t)) return false;
+  if (ty === 15 && feetY > (ty + 1) * TILE) return true;
+  return (dropT || 0) > 0 && ty < MAP_H - 3;
+}
+function standingOnThinPlatform(map, f) {
+  return [f.x, f.x - 8, f.x + 8].some((x) => {
+    const ty = Math.floor((f.y + 1) / TILE);
+    return isThinPlatformTile(tileKind(map, x, f.y + 1)) && ty < MAP_H - 3;
+  });
+}
+function canLandOn(map, x, y, f) {
+  if (!solidAt(map, x, y)) return false;
+  if ((f.dropT || 0) > 0) {
+    const ty = Math.floor(y / TILE);
+    if (isThinPlatformTile(tileKind(map, x, y)) && ty < MAP_H - 3) return false;
+  }
+  return true;
 }
 function tileKind(map, x, y) {
   return tileAt(map, Math.floor(x / TILE), Math.floor(y / TILE));
@@ -152,7 +170,8 @@ function makeFighter(opts) {
     slamReady: 0,
     leapReady: 0,
     bannerLeap: 0,
-    fastFalling: false
+    fastFalling: false,
+    dropT: 0
   };
 }
 
@@ -1143,7 +1162,7 @@ function useUlt(state, f) {
 }
 
 function bodyHitsSolid(map, f) {
-  const hit = (x, y) => solidAt(map, x, y) && !passThroughPlatform(map, x, y, f.y);
+  const hit = (x, y) => solidAt(map, x, y) && !passThroughPlatform(map, x, y, f.y, f.dropT);
   return hit(f.x - f.w / 2, f.y - 8)
     || hit(f.x + f.w / 2, f.y - 8)
     || hit(f.x - f.w / 2, f.y - f.h + 8)
@@ -1154,15 +1173,15 @@ function bodyHitsSolid(map, f) {
 function ejectFromSolids(map, f) {
   for (let i = 0; i < 24; i++) {
     if (!bodyHitsSolid(map, f)) break;
-    const leftHit = (solidAt(map, f.x - f.w / 2, f.y - 8) && !passThroughPlatform(map, f.x - f.w / 2, f.y - 8, f.y))
-      || (solidAt(map, f.x - f.w / 2, f.y - f.h + 8) && !passThroughPlatform(map, f.x - f.w / 2, f.y - f.h + 8, f.y));
-    const rightHit = (solidAt(map, f.x + f.w / 2, f.y - 8) && !passThroughPlatform(map, f.x + f.w / 2, f.y - 8, f.y))
-      || (solidAt(map, f.x + f.w / 2, f.y - f.h + 8) && !passThroughPlatform(map, f.x + f.w / 2, f.y - f.h + 8, f.y));
+    const leftHit = (solidAt(map, f.x - f.w / 2, f.y - 8) && !passThroughPlatform(map, f.x - f.w / 2, f.y - 8, f.y, f.dropT))
+      || (solidAt(map, f.x - f.w / 2, f.y - f.h + 8) && !passThroughPlatform(map, f.x - f.w / 2, f.y - f.h + 8, f.y, f.dropT));
+    const rightHit = (solidAt(map, f.x + f.w / 2, f.y - 8) && !passThroughPlatform(map, f.x + f.w / 2, f.y - 8, f.y, f.dropT))
+      || (solidAt(map, f.x + f.w / 2, f.y - f.h + 8) && !passThroughPlatform(map, f.x + f.w / 2, f.y - f.h + 8, f.y, f.dropT));
     if (leftHit && !rightHit) f.x += 4;
     else if (rightHit && !leftHit) f.x -= 4;
     else f.x += f.x < VIEW_W / 2 ? 4 : -4;
   }
-  if ((solidAt(map, f.x - 8, f.y) || solidAt(map, f.x + 8, f.y)) && f.vy >= 0) {
+  if ((canLandOn(map, f.x - 8, f.y, f) || canLandOn(map, f.x + 8, f.y, f)) && f.vy >= 0) {
     f.y = Math.floor(f.y / TILE) * TILE - 0.01;
     f.vy = 0;
     f.onGround = true;
@@ -1175,8 +1194,8 @@ function collideMove(map, f, dt, slip) {
   const dir = Math.sign(f.vx);
   if (dir) {
     const edge = dir > 0 ? f.x + f.w / 2 : f.x - f.w / 2;
-    if ((solidAt(map, edge, f.y - 8) && !passThroughPlatform(map, edge, f.y - 8, f.y))
-      || (solidAt(map, edge, f.y - f.h + 8) && !passThroughPlatform(map, edge, f.y - f.h + 8, f.y))) {
+    if ((solidAt(map, edge, f.y - 8) && !passThroughPlatform(map, edge, f.y - 8, f.y, f.dropT))
+      || (solidAt(map, edge, f.y - f.h + 8) && !passThroughPlatform(map, edge, f.y - f.h + 8, f.y, f.dropT))) {
       f.x = dir > 0 ? Math.floor(edge / TILE) * TILE - f.w / 2 - 0.01 : (Math.floor(edge / TILE) + 1) * TILE + f.w / 2 + 0.01;
       f.vx = 0;
       f.wall = dir;
@@ -1185,14 +1204,14 @@ function collideMove(map, f, dt, slip) {
   f.y += f.vy * dt;
   f.onGround = false;
   if (f.vy >= 0) {
-    if (solidAt(map, f.x - 8, f.y) || solidAt(map, f.x + 8, f.y)) {
+    if (canLandOn(map, f.x - 8, f.y, f) || canLandOn(map, f.x + 8, f.y, f)) {
       f.y = Math.floor(f.y / TILE) * TILE - 0.01;
       f.vy = 0;
       f.onGround = true;
       f.jumps = 0;
       f.coyote = 0.08;
     }
-  } else if (solidAt(map, f.x, f.y - f.h) && !passThroughPlatform(map, f.x, f.y - f.h, f.y)) {
+  } else if (solidAt(map, f.x, f.y - f.h) && !passThroughPlatform(map, f.x, f.y - f.h, f.y, f.dropT)) {
     f.y = (Math.floor((f.y - f.h) / TILE) + 1) * TILE + f.h;
     f.vy = 0;
   }
@@ -1627,6 +1646,13 @@ function controlFighter(state, f, input, dt) {
   }
   if (ch.id === 'wind-dancer' && input.jumpHold && f.vy > 0 && !input.down) f.vy *= 0.86;
   if (ch.id === 'void-walker' && f.vy > 0 && !input.down) f.vy *= 0.92;
+  if (input.down && f.onGround && (f.dropT || 0) <= 0 && standingOnThinPlatform(state.arena.map, f)) {
+    f.dropT = 0.28;
+    f.onGround = false;
+    f.y += 8;
+    f.vy = Math.max(f.vy, 220);
+    applyDropThrough(state, f);
+  }
   if (input.down && !f.onGround && f.dashT <= 0 && f.vy > 40) {
     f.vy = Math.max(f.vy, 540);
     if (!f.fastFalling) {
@@ -1985,6 +2011,50 @@ function applyFastFall(state, f) {
   if (id === 'crown-sovereign') addZone(state, { x: f.x - 24, y: f.y - 16, w: 48, h: 14, life: 0.2, dmg: 3, owner: f, kind: 'slam', color: '#ffe27a' });
 }
 
+function applyDropThrough(state, f) {
+  const id = charById(f.charId).id;
+  if (id === 'horned-knight') {
+    addZone(state, { x: f.x - 8, y: f.y - 30, w: 16, h: 30, life: 2.0, dmg: 4, owner: f, kind: 'hornspike', color: '#f2c43a' });
+    addZone(state, { x: f.x - 36, y: f.y - 28, w: 72, h: 28, life: 0.2, dmg: 4, owner: f, kind: 'slam', color: '#fff6d0' });
+    for (const o of state.fighters) {
+      if (o !== f && o.alive && Math.hypot(o.x - f.x, o.y - f.y) < 64) {
+        o.stun = Math.max(o.stun, 0.12);
+        o.vx += Math.sign(o.x - f.x || 1) * 120;
+      }
+    }
+  }
+  if (id === 'ember-paladin' && (f.shield || 0) > 0) {
+    addZone(state, { x: f.x - 20, y: f.y - 10, w: 40, h: 10, life: 0.9, dmg: 3, owner: f, kind: 'magma', color: '#ff7a2a' });
+    addProj(state, { x: f.x, y: f.y - 14, vx: f.facing * 80, vy: 60, owner: f, dmg: 3, color: '#ffb347', grav: 420, bounce: 1, life: 0.4, w: 6, h: 6, kind: 'ember' });
+  }
+  if (id === 'frost-lancer' && ((f.iceWall || 0) > 0 || (f.iceTrail || 0) > 0)) {
+    addZone(state, { x: f.x + f.facing * 16 - 6, y: f.y - 28, w: 12, h: 28, life: 1.2, dmg: 3, owner: f, kind: 'ice', color: '#ffffff' });
+    addProj(state, { x: f.x, y: f.y - 16, vx: f.facing * 160, vy: -40, owner: f, dmg: 3, color: '#d7f6ff', life: 0.4, w: 6, h: 6, kind: 'ice' });
+  }
+  if (id === 'storm-archer' && (f.stormBuff || 0) > 0) {
+    addProj(state, { x: f.x, y: f.y - 16, vx: f.facing * 40, vy: 300, owner: f, dmg: 5, color: '#ffe56a', life: 0.65, kind: 'arrow', w: 4, h: 12, pierce: 1 });
+    addZone(state, { x: f.x - 16, y: f.y - 8, w: 32, h: 14, life: 0.2, dmg: 3, owner: f, kind: 'bolt', color: '#ffffff' });
+  }
+  if (id === 'shadow-rogue' && (f.stealth || 0) > 0) {
+    addZone(state, { x: f.x - 16, y: f.y - 40, w: 32, h: 36, life: 1.1, dmg: 4, owner: f, kind: 'afterimage', color: '#ff8aa8' });
+  }
+  if (id === 'grove-druid') addZone(state, { x: f.x - 20, y: f.y - 16, w: 40, h: 16, life: 0.4, dmg: 2, owner: f, kind: 'pollen', color: '#b6ff7a' });
+  if (id === 'iron-golem') addZone(state, { x: f.x - 28, y: f.y - 12, w: 56, h: 12, life: 0.2, dmg: 4, owner: f, kind: 'slam', color: '#c5ced8' });
+  if (id === 'sky-monk') addZone(state, { x: f.x - 22, y: f.y - 18, w: 44, h: 16, life: 0.2, dmg: 3, owner: f, kind: 'spark', color: '#ffd27a' });
+  if (id === 'tide-mage') addZone(state, { x: f.x - 20, y: f.y - 12, w: 40, h: 12, life: 0.7, dmg: 2, owner: f, kind: 'freeze', color: '#7ae0ff' });
+  if (id === 'bone-reaper') addZone(state, { x: f.x - 22, y: f.y - 28, w: 44, h: 24, life: 0.24, dmg: 3, owner: f, kind: 'smoke', color: '#c9f0a8' });
+  if (id === 'crystal-guard') addProj(state, { x: f.x, y: f.y - 20, vx: f.facing * 180, vy: -40, owner: f, dmg: 3, color: '#9af0ff', life: 0.35, w: 6, h: 6, bounce: 1 });
+  if (id === 'venom-assassin') addZone(state, { x: f.x - 18, y: f.y - 14, w: 36, h: 14, life: 0.8, dmg: 2, owner: f, kind: 'pollen', color: '#9dff6a' });
+  if (id === 'solar-cleric') addZone(state, { x: f.x - 16, y: f.y - 12, w: 32, h: 12, life: 0.8, dmg: 0, owner: f, kind: 'heal', color: '#ffe98a' });
+  if (id === 'gear-tinker') addZone(state, { x: f.x - 16, y: f.y - 10, w: 32, h: 10, life: 0.2, dmg: 3, owner: f, kind: 'spark', color: '#ffcc66' });
+  if (id === 'wind-dancer') addZone(state, { x: f.x - 24, y: f.y - 18, w: 48, h: 16, life: 0.22, dmg: 3, owner: f, kind: 'slash', color: '#b8fff4' });
+  if (id === 'magma-brute') addZone(state, { x: f.x - 20, y: f.y - 10, w: 40, h: 10, life: 0.8, dmg: 3, owner: f, kind: 'magma', color: '#ff7a2a' });
+  if (id === 'phantom-bard') addProj(state, { x: f.x, y: f.y - 24, vx: f.facing * 180, vy: -70, owner: f, dmg: 3, color: '#f0a0ff', bounce: 1, grav: 160, life: 0.5 });
+  if (id === 'void-walker') addZone(state, { x: f.x - 16, y: f.y - 32, w: 32, h: 26, life: 0.26, dmg: 3, owner: f, kind: 'well', color: '#9a7aff' });
+  if (id === 'bloom-alchemist') addProj(state, { x: f.x, y: f.y - 26, vx: f.facing * 140, vy: -130, owner: f, dmg: 3, color: '#9dffb0', grav: 600, life: 0.5, kind: 'flask' });
+  if (id === 'crown-sovereign') addZone(state, { x: f.x - 24, y: f.y - 16, w: 48, h: 14, life: 0.2, dmg: 3, owner: f, kind: 'slam', color: '#ffe27a' });
+}
+
 function applyFastFallLand(state, f) {
   const id = charById(f.charId).id;
   if (id === 'horned-knight') {
@@ -2051,6 +2121,7 @@ function aiInput(state, f) {
   else if (Math.abs(dx) < prefer - 24) input.ax = -Math.sign(dx || 1);
   if (t.y < f.y - 30 || (!f.onGround && f.wall)) input.jump = Math.random() < 0.08;
   if (!f.onGround && f.vy > 50 && t.y > f.y + 18 && Math.random() < 0.1) input.down = true;
+  if (f.onGround && t.y > f.y + 28 && Math.random() < 0.04) input.down = true;
   if (state.time > 2.6 && Math.abs(dx) < (ranged ? 220 : 78) && Math.abs(t.y - f.y) < 48) input.atk = Math.random() < 0.035;
   if (state.time > 3.4 && Math.abs(dx) < 180 && f.skillCd <= 0 && Math.random() < 0.016) input.skill = true;
   if (state.time > 6.2 && f.ultCd <= 0 && Math.random() < 0.005) input.ult = true;
@@ -2168,6 +2239,7 @@ function updateWorld(state, dt) {
     f.buff = Math.max(0, f.buff - dt);
     f.reflect = Math.max(0, f.reflect - dt);
     f.coyote = Math.max(0, f.coyote - dt);
+    f.dropT = Math.max(0, (f.dropT || 0) - dt);
     const shieldBefore = f.shield;
     f.shield = Math.max(0, f.shield - dt * 2);
     if (f.bubble && shieldBefore > 0 && f.shield <= 0) {
@@ -2822,6 +2894,12 @@ function drawArenaBackdrop(ctx, arena, time) {
     ctx.fillStyle = '#c9d4ff';
     ctx.fillRect(94, 490, 6, 6);
     ctx.fillRect(1180, 482, 6, 6);
+    ctx.fillStyle = '#2a2430';
+    ctx.fillRect(50, 482, 14, 52);
+    ctx.fillRect(1216, 474, 14, 60);
+    ctx.fillStyle = '#c9d4ff';
+    ctx.fillRect(54, 494, 6, 6);
+    ctx.fillRect(1220, 486, 6, 6);
   }
   if (arena.id === 'temple') {
     ctx.fillStyle = 'rgba(255,255,255,0.18)';
@@ -2985,6 +3063,12 @@ function drawArenaBackdrop(ctx, arena, time) {
     ctx.fillStyle = '#fff4c8';
     ctx.fillRect(84, 440, 26, 12);
     ctx.fillRect(1170, 432, 26, 12);
+    ctx.fillStyle = '#e8d8a0';
+    ctx.fillRect(140, 456, 14, 34);
+    ctx.fillRect(1126, 448, 14, 42);
+    ctx.fillStyle = '#fff4c8';
+    ctx.fillRect(134, 444, 26, 12);
+    ctx.fillRect(1120, 436, 26, 12);
   }
   if (arena.id === 'caldera') {
     ctx.fillStyle = 'rgba(255,90,30,0.2)';
@@ -3183,6 +3267,12 @@ function drawArenaBackdrop(ctx, arena, time) {
     ctx.fillStyle = '#ff7a2a';
     ctx.fillRect(174, 514 + Math.sin(time * 4.8) * 3, 6, 6);
     ctx.fillRect(1100, 506 + Math.cos(time * 4.8) * 3, 6, 6);
+    ctx.fillStyle = '#1a0a06';
+    ctx.fillRect(90, 506, 14, 34);
+    ctx.fillRect(1176, 498, 14, 42);
+    ctx.fillStyle = '#ff7a2a';
+    ctx.fillRect(94, 518 + Math.sin(time * 4.9) * 3, 6, 6);
+    ctx.fillRect(1180, 510 + Math.cos(time * 4.9) * 3, 6, 6);
   }
   if (arena.id === 'citadel') {
     ctx.fillStyle = 'rgba(255,255,255,0.22)';
@@ -3359,6 +3449,12 @@ function drawArenaBackdrop(ctx, arena, time) {
     ctx.fillStyle = '#ffffff';
     ctx.fillRect(86, 432, 22, 10);
     ctx.fillRect(1172, 424, 22, 10);
+    ctx.fillStyle = '#d7eef8';
+    ctx.fillRect(140, 444, 14, 42);
+    ctx.fillRect(1126, 436, 14, 50);
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(136, 436, 22, 10);
+    ctx.fillRect(1122, 428, 22, 10);
   }
   if (arena.id === 'foundry') {
     ctx.fillStyle = 'rgba(90,208,255,0.14)';
@@ -3546,6 +3642,13 @@ function drawArenaBackdrop(ctx, arena, time) {
     ctx.fillRect(174, 492, 6, 6);
     ctx.fillStyle = '#ff7ad0';
     ctx.fillRect(1100, 484, 6, 6);
+    ctx.fillStyle = '#2a3358';
+    ctx.fillRect(90, 484, 14, 46);
+    ctx.fillRect(1176, 476, 14, 54);
+    ctx.fillStyle = '#5ad0ff';
+    ctx.fillRect(94, 496, 6, 6);
+    ctx.fillStyle = '#ff7ad0';
+    ctx.fillRect(1180, 488, 6, 6);
   }
   if (arena.id === 'verdant') {
     ctx.fillStyle = 'rgba(255,255,255,0.22)';
