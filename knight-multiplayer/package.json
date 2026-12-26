@@ -1,0 +1,12 @@
+{
+  "name": "pixel-knight-arena",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Pixel Knight multiplayer arena with characters, arenas, and skins",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "ws": "^8.18.0"
+  }
+}
