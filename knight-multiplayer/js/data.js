@@ -525,6 +525,7 @@ const ARENAS = [
     fillRect(m, 8, 14, 3, 1, 2); fillRect(m, 29, 14, 3, 1, 2);
     fillRect(m, 7, 15, 3, 1, 2); fillRect(m, 30, 15, 3, 1, 2);
     fillRect(m, 11, 15, 2, 1, 2); fillRect(m, 27, 15, 2, 1, 2);
+    fillRect(m, 13, 15, 2, 1, 2); fillRect(m, 25, 15, 2, 1, 2);
   }),
   makeArena('citadel', '霜晶城塞', '冰面濕滑，高塔平台適合遠程角色，中央冰橋連接兩座垛口。塔頂、側翼哨塔與側翼更頂踏板可再繞行。', {
     sky: ['#8fb8d8', '#d7eef8', '#f4fbff'],
@@ -586,6 +587,7 @@ const ARENAS = [
     fillRect(m, 8, 14, 3, 1, 2); fillRect(m, 29, 14, 3, 1, 2);
     fillRect(m, 7, 15, 3, 1, 2); fillRect(m, 30, 15, 3, 1, 2);
     fillRect(m, 11, 15, 2, 1, 2); fillRect(m, 27, 15, 2, 1, 2);
+    fillRect(m, 13, 15, 2, 1, 2); fillRect(m, 25, 15, 2, 1, 2);
   }),
   makeArena('temple', '浮空天壇', '浮島之間有上升氣流，掉落風險較高，中央氣柱可借力上升，邊緣窄橋與中層浮台連接祭壇。雲海會托住墜落者，側翼更頂踏板可再換層。', {
     sky: ['#6aa0e0', '#b9d8ff', '#f0e6c8'],
@@ -645,6 +647,7 @@ const ARENAS = [
     fillRect(m, 8, 14, 3, 1, 2); fillRect(m, 29, 14, 3, 1, 2);
     fillRect(m, 7, 15, 3, 1, 3); fillRect(m, 30, 15, 3, 1, 3);
     fillRect(m, 11, 15, 2, 1, 2); fillRect(m, 27, 15, 2, 1, 2);
+    fillRect(m, 13, 15, 2, 1, 2); fillRect(m, 25, 15, 2, 1, 2);
   }),
   makeArena('foundry', '霓虹鑄造廠', '輸送帶會推動角色，彈跳墊可快速換層，高層有反向輸送帶、中央吊台與中層踏板。兩側機械塔可當掩體，側翼更頂踏板可再換層。', {
     sky: ['#12081c', '#2a1848', '#3a2060'],
@@ -706,6 +709,7 @@ const ARENAS = [
     fillRect(m, 8, 14, 3, 1, 2); fillRect(m, 29, 14, 3, 1, 2);
     fillRect(m, 7, 15, 3, 1, 2); fillRect(m, 30, 15, 3, 1, 2);
     fillRect(m, 11, 15, 2, 1, 2); fillRect(m, 27, 15, 2, 1, 2);
+    fillRect(m, 13, 15, 2, 1, 2); fillRect(m, 25, 15, 2, 1, 2);
   }),
   makeArena('graveyard', '月夜墓園', '薄霧中有彈跳蘑菇與斷裂墓台，高處與中層墓台可俯瞰全場。兩側墓碑可當掩體，月光會照出幽靈輪廓，側翼更頂踏板可再繞行。', {
     sky: ['#0c1020', '#1c2440', '#3a4468'],
@@ -767,6 +771,7 @@ const ARENAS = [
     fillRect(m, 8, 14, 3, 1, 2); fillRect(m, 29, 14, 3, 1, 2);
     fillRect(m, 7, 15, 3, 1, 2); fillRect(m, 30, 15, 3, 1, 2);
     fillRect(m, 11, 15, 2, 1, 2); fillRect(m, 27, 15, 2, 1, 2);
+    fillRect(m, 13, 15, 2, 1, 2); fillRect(m, 25, 15, 2, 1, 2);
   })
 ];
 
