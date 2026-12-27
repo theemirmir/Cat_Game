@@ -3611,6 +3611,12 @@ function drawArenaBackdrop(ctx, arena, time) {
     ctx.fillStyle = '#c9d4ff';
     ctx.fillRect(253, 498, 6, 6);
     ctx.fillRect(1021, 490, 6, 6);
+    ctx.fillStyle = '#2a2430';
+    ctx.fillRect(270, 492, 12, 36);
+    ctx.fillRect(998, 484, 12, 44);
+    ctx.fillStyle = '#c9d4ff';
+    ctx.fillRect(273, 504, 6, 6);
+    ctx.fillRect(1001, 496, 6, 6);
   }
   if (arena.id === 'temple') {
     ctx.fillStyle = 'rgba(255,255,255,0.18)';
@@ -3810,6 +3816,12 @@ function drawArenaBackdrop(ctx, arena, time) {
     ctx.fillStyle = '#fff4c8';
     ctx.fillRect(284, 428, 24, 12);
     ctx.fillRect(972, 420, 24, 12);
+    ctx.fillStyle = '#e8d8a0';
+    ctx.fillRect(310, 444, 12, 32);
+    ctx.fillRect(958, 436, 12, 40);
+    ctx.fillStyle = '#fff4c8';
+    ctx.fillRect(304, 432, 24, 12);
+    ctx.fillRect(952, 424, 24, 12);
   }
   if (arena.id === 'caldera') {
     ctx.fillStyle = 'rgba(255,90,30,0.2)';
@@ -4044,6 +4056,12 @@ function drawArenaBackdrop(ctx, arena, time) {
     ctx.fillStyle = '#ff7a2a';
     ctx.fillRect(253, 516 + Math.sin(time * 4.2) * 3, 6, 6);
     ctx.fillRect(1021, 508 + Math.cos(time * 4.2) * 3, 6, 6);
+    ctx.fillStyle = '#1a0a06';
+    ctx.fillRect(270, 508, 12, 32);
+    ctx.fillRect(998, 500, 12, 40);
+    ctx.fillStyle = '#ff7a2a';
+    ctx.fillRect(273, 520 + Math.sin(time * 4.1) * 3, 6, 6);
+    ctx.fillRect(1001, 512 + Math.cos(time * 4.1) * 3, 6, 6);
   }
   if (arena.id === 'citadel') {
     ctx.fillStyle = 'rgba(255,255,255,0.22)';
@@ -4256,6 +4274,12 @@ function drawArenaBackdrop(ctx, arena, time) {
     ctx.fillStyle = '#ffffff';
     ctx.fillRect(296, 452, 20, 10);
     ctx.fillRect(964, 444, 20, 10);
+    ctx.fillStyle = '#d7eef8';
+    ctx.fillRect(320, 464, 12, 26);
+    ctx.fillRect(948, 456, 12, 34);
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(316, 456, 20, 10);
+    ctx.fillRect(944, 448, 20, 10);
   }
   if (arena.id === 'foundry') {
     ctx.fillStyle = 'rgba(90,208,255,0.14)';
@@ -4485,6 +4509,13 @@ function drawArenaBackdrop(ctx, arena, time) {
     ctx.fillRect(253, 512, 6, 6);
     ctx.fillStyle = '#ff7ad0';
     ctx.fillRect(1021, 504, 6, 6);
+    ctx.fillStyle = '#2a3358';
+    ctx.fillRect(270, 504, 12, 30);
+    ctx.fillRect(998, 496, 12, 38);
+    ctx.fillStyle = '#5ad0ff';
+    ctx.fillRect(273, 516, 6, 6);
+    ctx.fillStyle = '#ff7ad0';
+    ctx.fillRect(1001, 508, 6, 6);
   }
   if (arena.id === 'verdant') {
     ctx.fillStyle = 'rgba(255,255,255,0.22)';
