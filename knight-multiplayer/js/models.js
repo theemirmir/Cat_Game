@@ -7091,6 +7091,27 @@ function drawSkinAccent(ctx, skin, t, model) {
   if (model === 'void' && key !== 'default') { px(ctx, -10, -48, 20, 3, '#7af0ff'); px(ctx, -6, -46, 12, 2, '#ffffff'); }
   if (model === 'alchemist' && key !== 'default') { px(ctx, -10, -48, 20, 3, pal.glow); px(ctx, -6, -46, 12, 2, pal.accent); }
   if (model === 'king' && key !== 'default') { px(ctx, -10, -50, 20, 3, pal.metal); px(ctx, -6, -48, 12, 2, pal.glow); }
+
+  if (model === 'knight' && key !== 'default') { px(ctx, -24, -42, 6, 3, pal.metal); px(ctx, 18, -42, 6, 3, pal.glow); }
+  if (model === 'paladin' && key !== 'default') { px(ctx, -24, -42, 6, 3, pal.glow); px(ctx, 18, -42, 6, 3, pal.accent); }
+  if (model === 'lancer' && key !== 'default') { px(ctx, -22, -42, 6, 3, pal.glow); px(ctx, 16, -42, 6, 3, pal.accent); }
+  if (model === 'archer' && key !== 'default') { px(ctx, -22, -42, 6, 3, pal.accent); px(ctx, 16, -42, 6, 3, pal.glow); }
+  if (model === 'rogue' && key !== 'default') { px(ctx, -22, -40, 6, 3, pal.glow); px(ctx, 16, -40, 6, 3, pal.accent); }
+  if (model === 'druid' && key !== 'default') { px(ctx, -22, -40, 6, 3, pal.glow); px(ctx, 16, -40, 6, 3, pal.accent); }
+  if (model === 'golem' && key !== 'default') { px(ctx, -24, -40, 8, 3, pal.metal); px(ctx, 16, -40, 8, 3, pal.glow); }
+  if (model === 'monk' && key !== 'default') { px(ctx, -22, -40, 6, 3, pal.accent); px(ctx, 16, -40, 6, 3, pal.glow); }
+  if (model === 'mage' && key !== 'default') { px(ctx, -22, -40, 6, 3, '#7ae0ff'); px(ctx, 16, -40, 6, 3, pal.glow); }
+  if (model === 'reaper' && key !== 'default') { px(ctx, -22, -40, 6, 3, '#f4efe4'); px(ctx, 16, -40, 6, 3, pal.glow); }
+  if (model === 'crystal' && key !== 'default') { px(ctx, -22, -40, 6, 3, pal.metal); px(ctx, 16, -40, 6, 3, pal.glow); }
+  if (model === 'venom' && key !== 'default') { px(ctx, -22, -40, 6, 3, pal.glow); px(ctx, 16, -40, 6, 3, pal.accent); }
+  if (model === 'cleric' && key !== 'default') { px(ctx, -22, -40, 6, 3, pal.metal); px(ctx, 16, -40, 6, 3, pal.glow); }
+  if (model === 'tinker' && key !== 'default') { px(ctx, -22, -40, 6, 3, pal.metal); px(ctx, 16, -40, 6, 3, pal.glow); }
+  if (model === 'dancer' && key !== 'default') { px(ctx, -22, -40, 6, 3, pal.glow); px(ctx, 16, -40, 6, 3, pal.accent); }
+  if (model === 'magma' && key !== 'default') { px(ctx, -24, -40, 8, 3, pal.glow); px(ctx, 16, -40, 8, 3, pal.accent); }
+  if (model === 'bard' && key !== 'default') { px(ctx, -22, -40, 6, 3, pal.glow); px(ctx, 16, -40, 6, 3, pal.accent); }
+  if (model === 'void' && key !== 'default') { px(ctx, -22, -16, 6, 3, '#7af0ff'); px(ctx, 16, -16, 6, 3, '#ffffff'); }
+  if (model === 'alchemist' && key !== 'default') { px(ctx, -22, -40, 6, 3, pal.glow); px(ctx, 16, -40, 6, 3, pal.accent); }
+  if (model === 'king' && key !== 'default') { px(ctx, -22, -42, 6, 3, pal.metal); px(ctx, 16, -42, 6, 3, pal.glow); }
 }
 
 function drawFighterModel(ctx, fighter, time, scale) {
