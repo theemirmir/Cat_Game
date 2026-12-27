@@ -4952,6 +4952,12 @@ function drawArenaBackdrop(ctx, arena, time) {
     ctx.fillStyle = '#ff7a2a';
     ctx.fillRect(313, 528 + Math.sin(time * 3.9) * 3, 6, 6);
     ctx.fillRect(961, 520 + Math.cos(time * 3.9) * 3, 6, 6);
+    ctx.fillStyle = '#1a0a06';
+    ctx.fillRect(250, 500, 12, 40);
+    ctx.fillRect(1018, 492, 12, 48);
+    ctx.fillStyle = '#ff7a2a';
+    ctx.fillRect(253, 512 + Math.sin(time * 4.1) * 3, 6, 6);
+    ctx.fillRect(1021, 504 + Math.cos(time * 4.1) * 3, 6, 6);
   }
   if (arena.id === 'citadel') {
     ctx.fillStyle = '#d7eef8';
@@ -5029,6 +5035,12 @@ function drawArenaBackdrop(ctx, arena, time) {
     ctx.fillStyle = '#ffffff';
     ctx.fillRect(356, 464, 20, 10);
     ctx.fillRect(904, 456, 20, 10);
+    ctx.fillStyle = '#d7eef8';
+    ctx.fillRect(250, 448, 12, 28);
+    ctx.fillRect(1018, 440, 12, 36);
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(246, 440, 20, 10);
+    ctx.fillRect(1014, 432, 20, 10);
   }
   if (arena.id === 'temple') {
     ctx.fillStyle = '#e8d8a0';
@@ -5121,6 +5133,12 @@ function drawArenaBackdrop(ctx, arena, time) {
     ctx.fillStyle = '#fff4c8';
     ctx.fillRect(344, 440, 24, 12);
     ctx.fillRect(912, 432, 24, 12);
+    ctx.fillStyle = '#e8d8a0';
+    ctx.fillRect(250, 430, 12, 36);
+    ctx.fillRect(1018, 422, 12, 44);
+    ctx.fillStyle = '#fff4c8';
+    ctx.fillRect(244, 418, 24, 12);
+    ctx.fillRect(1012, 410, 24, 12);
   }
   if (arena.id === 'foundry') {
     ctx.fillStyle = '#2a3358';
@@ -5229,6 +5247,13 @@ function drawArenaBackdrop(ctx, arena, time) {
     ctx.fillRect(353, 450, 8, 6);
     ctx.fillStyle = '#ff7ad0';
     ctx.fillRect(919, 442, 8, 6);
+    ctx.fillStyle = '#2a3358';
+    ctx.fillRect(250, 420, 14, 48);
+    ctx.fillRect(1016, 412, 14, 56);
+    ctx.fillStyle = '#5ad0ff';
+    ctx.fillRect(253, 432, 8, 6);
+    ctx.fillStyle = '#ff7ad0';
+    ctx.fillRect(1019, 424, 8, 6);
   }
   if (arena.id === 'graveyard') {
     ctx.fillStyle = '#2a2430';
@@ -5354,6 +5379,12 @@ function drawArenaBackdrop(ctx, arena, time) {
     ctx.fillStyle = '#c9d4ff';
     ctx.fillRect(363, 512, 8, 6);
     ctx.fillRect(909, 504, 8, 6);
+    ctx.fillStyle = '#2a2430';
+    ctx.fillRect(250, 506, 14, 34);
+    ctx.fillRect(1016, 498, 14, 42);
+    ctx.fillStyle = '#c9d4ff';
+    ctx.fillRect(253, 516, 8, 6);
+    ctx.fillRect(1019, 508, 8, 6);
   }
 }
 

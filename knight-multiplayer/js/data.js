@@ -536,6 +536,7 @@ const ARENAS = [
     fillRect(m, 7, 8, 3, 1, 2); fillRect(m, 30, 8, 3, 1, 2);
     fillRect(m, 5, 7, 3, 1, 2); fillRect(m, 32, 7, 3, 1, 2);
     fillRect(m, 4, 6, 3, 1, 2); fillRect(m, 33, 6, 3, 1, 2);
+    fillRect(m, 5, 5, 3, 1, 2); fillRect(m, 32, 5, 3, 1, 2);
   }),
   makeArena('citadel', '霜晶城塞', '冰面濕滑。側翼更頂踏板可再繞行。', {
     sky: ['#8fb8d8', '#d7eef8', '#f4fbff'],
@@ -608,6 +609,7 @@ const ARENAS = [
     fillRect(m, 7, 8, 3, 1, 2); fillRect(m, 30, 8, 3, 1, 2);
     fillRect(m, 5, 7, 3, 1, 2); fillRect(m, 32, 7, 3, 1, 2);
     fillRect(m, 4, 6, 3, 1, 2); fillRect(m, 33, 6, 3, 1, 2);
+    fillRect(m, 5, 5, 3, 1, 2); fillRect(m, 32, 5, 3, 1, 2);
   }),
   makeArena('temple', '浮空天壇', '浮島氣流，掉落風險較高。側翼更頂踏板可再換層。', {
     sky: ['#6aa0e0', '#b9d8ff', '#f0e6c8'],
@@ -678,6 +680,7 @@ const ARENAS = [
     fillRect(m, 7, 8, 3, 1, 7); fillRect(m, 30, 8, 3, 1, 7);
     fillRect(m, 5, 7, 3, 1, 2); fillRect(m, 32, 7, 3, 1, 2);
     fillRect(m, 4, 6, 3, 1, 2); fillRect(m, 33, 6, 3, 1, 2);
+    fillRect(m, 5, 5, 3, 1, 2); fillRect(m, 32, 5, 3, 1, 2);
   }),
   makeArena('foundry', '霓虹鑄造廠', '輸送帶與彈跳墊。側翼更頂踏板可再換層。', {
     sky: ['#12081c', '#2a1848', '#3a2060'],
@@ -750,6 +753,7 @@ const ARENAS = [
     fillRect(m, 7, 8, 3, 1, 2); fillRect(m, 30, 8, 3, 1, 2);
     fillRect(m, 5, 7, 3, 1, 2); fillRect(m, 32, 7, 3, 1, 2);
     fillRect(m, 4, 6, 3, 1, 2); fillRect(m, 33, 6, 3, 1, 2);
+    fillRect(m, 5, 5, 3, 1, 2); fillRect(m, 32, 5, 3, 1, 2);
   }),
   makeArena('graveyard', '月夜墓園', '薄霧墓園。側翼更頂踏板可再繞行。', {
     sky: ['#0c1020', '#1c2440', '#3a4468'],
@@ -822,6 +826,7 @@ const ARENAS = [
     fillRect(m, 7, 8, 3, 1, 2); fillRect(m, 30, 8, 3, 1, 2);
     fillRect(m, 5, 7, 3, 1, 2); fillRect(m, 32, 7, 3, 1, 2);
     fillRect(m, 4, 6, 3, 1, 2); fillRect(m, 33, 6, 3, 1, 2);
+    fillRect(m, 5, 5, 3, 1, 2); fillRect(m, 32, 5, 3, 1, 2);
   })
 ];
 
