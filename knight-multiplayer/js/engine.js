@@ -1140,6 +1140,7 @@ function useSkill(state, f) {
       for (const o of state.fighters) if (o !== f && o.alive && Math.abs(o.x - f.x) < 70) o.stun = Math.max(o.stun, 0.2);
     }
   }
+  if (f.dashJumpReady && !f.onGround) applyDashJumpSkill(state, f);
 }
 
 function useUlt(state, f) {
@@ -2920,6 +2921,50 @@ function applyDashJumpAttack(state, f) {
   if (id === 'void-walker') addZone(state, { x: f.x - 20, y: f.y - 32, w: 40, h: 26, life: 0.3, dmg: 3, owner: f, kind: 'well', color: '#9a7aff' });
   if (id === 'bloom-alchemist') addProj(state, { x: f.x, y: f.y - 26, vx: f.facing * 160, vy: -130, owner: f, dmg: 3, color: '#9dffb0', grav: 600, life: 0.54, kind: 'flask' });
   if (id === 'crown-sovereign') addZone(state, { x: f.x - 28, y: f.y - 16, w: 56, h: 14, life: 0.24, dmg: 3, owner: f, kind: 'slam', color: '#ffe27a' });
+}
+
+function applyDashJumpSkill(state, f) {
+  const id = charById(f.charId).id;
+  if (id === 'horned-knight') {
+    addZone(state, { x: f.x - 8, y: f.y - 30, w: 16, h: 30, life: 2.4, dmg: 4, owner: f, kind: 'hornspike', color: '#f2c43a' });
+    addZone(state, { x: f.x - 44, y: f.y - 36, w: 88, h: 36, life: 0.26, dmg: 4, owner: f, kind: 'slam', color: '#fff6d0' });
+    for (const o of state.fighters) {
+      if (o !== f && o.alive && Math.hypot(o.x - f.x, o.y - f.y) < 78) {
+        o.stun = Math.max(o.stun, 0.16);
+        o.vx += Math.sign(o.x - f.x || 1) * 160;
+      }
+    }
+  }
+  if (id === 'ember-paladin' && (f.shield || 0) > 0) {
+    addZone(state, { x: f.x - 26, y: f.y - 10, w: 52, h: 10, life: 1.1, dmg: 3, owner: f, kind: 'magma', color: '#ff7a2a' });
+    addProj(state, { x: f.x, y: f.y - 14, vx: f.facing * 110, vy: 70, owner: f, dmg: 3, color: '#ffb347', grav: 420, bounce: 1, life: 0.46, w: 6, h: 6, kind: 'ember' });
+  }
+  if (id === 'frost-lancer' && ((f.iceWall || 0) > 0 || (f.iceTrail || 0) > 0)) {
+    addZone(state, { x: f.x + f.facing * 20 - 6, y: f.y - 28, w: 12, h: 28, life: 1.4, dmg: 3, owner: f, kind: 'ice', color: '#ffffff' });
+    addProj(state, { x: f.x, y: f.y - 16, vx: f.facing * 190, vy: -40, owner: f, dmg: 3, color: '#d7f6ff', life: 0.46, w: 6, h: 6, kind: 'ice' });
+  }
+  if (id === 'storm-archer' && (f.stormBuff || 0) > 0) {
+    addProj(state, { x: f.x, y: f.y - 16, vx: f.facing * 40, vy: 340, owner: f, dmg: 5, color: '#ffe56a', life: 0.72, kind: 'arrow', w: 4, h: 12, pierce: 1 });
+    addZone(state, { x: f.x - 22, y: f.y - 8, w: 44, h: 14, life: 0.26, dmg: 3, owner: f, kind: 'bolt', color: '#ffffff' });
+  }
+  if (id === 'shadow-rogue' && (f.stealth || 0) > 0) {
+    addZone(state, { x: f.x - 20, y: f.y - 44, w: 40, h: 40, life: 1.3, dmg: 4, owner: f, kind: 'afterimage', color: '#ff8aa8' });
+  }
+  if (id === 'grove-druid') addZone(state, { x: f.x - 26, y: f.y - 16, w: 52, h: 16, life: 0.46, dmg: 2, owner: f, kind: 'pollen', color: '#b6ff7a' });
+  if (id === 'iron-golem') addZone(state, { x: f.x - 34, y: f.y - 12, w: 68, h: 12, life: 0.26, dmg: 4, owner: f, kind: 'slam', color: '#c5ced8' });
+  if (id === 'sky-monk') addZone(state, { x: f.x - 28, y: f.y - 18, w: 56, h: 16, life: 0.26, dmg: 3, owner: f, kind: 'spark', color: '#ffd27a' });
+  if (id === 'tide-mage') addZone(state, { x: f.x - 26, y: f.y - 12, w: 52, h: 12, life: 0.85, dmg: 2, owner: f, kind: 'freeze', color: '#7ae0ff' });
+  if (id === 'bone-reaper') addZone(state, { x: f.x - 28, y: f.y - 28, w: 56, h: 24, life: 0.3, dmg: 3, owner: f, kind: 'smoke', color: '#c9f0a8' });
+  if (id === 'crystal-guard') addProj(state, { x: f.x, y: f.y - 20, vx: f.facing * 210, vy: -40, owner: f, dmg: 3, color: '#9af0ff', life: 0.42, w: 6, h: 6, bounce: 1 });
+  if (id === 'venom-assassin') addZone(state, { x: f.x - 24, y: f.y - 14, w: 48, h: 14, life: 0.95, dmg: 2, owner: f, kind: 'pollen', color: '#9dff6a' });
+  if (id === 'solar-cleric') addZone(state, { x: f.x - 22, y: f.y - 12, w: 44, h: 12, life: 0.95, dmg: 0, owner: f, kind: 'heal', color: '#ffe98a' });
+  if (id === 'gear-tinker') addZone(state, { x: f.x - 22, y: f.y - 10, w: 44, h: 10, life: 0.26, dmg: 3, owner: f, kind: 'spark', color: '#ffcc66' });
+  if (id === 'wind-dancer') addZone(state, { x: f.x - 30, y: f.y - 18, w: 60, h: 16, life: 0.28, dmg: 3, owner: f, kind: 'slash', color: '#b8fff4' });
+  if (id === 'magma-brute') addZone(state, { x: f.x - 26, y: f.y - 10, w: 52, h: 10, life: 0.95, dmg: 3, owner: f, kind: 'magma', color: '#ff7a2a' });
+  if (id === 'phantom-bard') addProj(state, { x: f.x, y: f.y - 24, vx: f.facing * 210, vy: -70, owner: f, dmg: 3, color: '#f0a0ff', bounce: 1, grav: 160, life: 0.56 });
+  if (id === 'void-walker') addZone(state, { x: f.x - 22, y: f.y - 32, w: 44, h: 26, life: 0.32, dmg: 3, owner: f, kind: 'well', color: '#9a7aff' });
+  if (id === 'bloom-alchemist') addProj(state, { x: f.x, y: f.y - 26, vx: f.facing * 170, vy: -130, owner: f, dmg: 3, color: '#9dffb0', grav: 600, life: 0.56, kind: 'flask' });
+  if (id === 'crown-sovereign') addZone(state, { x: f.x - 30, y: f.y - 16, w: 60, h: 14, life: 0.26, dmg: 3, owner: f, kind: 'slam', color: '#ffe27a' });
 }
 
 function applyFastFallLand(state, f) {

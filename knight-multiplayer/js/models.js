@@ -2150,6 +2150,33 @@ function drawHornedKnight(ctx, pal, bob, slash, t) {
   px(ctx, 2, -57, 10, 4, nightKnight ? '#d7e6f5' : pal.glow);
   px(ctx, -9, -56, 2, 2, '#ffffff');
   px(ctx, 6, -56, 2, 2, '#ffffff');
+  /* dash-jump-skill-upgrade */
+  px(ctx, -24, -50, 48, 16, mane);
+  px(ctx, -16, -46, 32, 9, cream);
+  px(ctx, -12, -44, 24, 6, ivory);
+  px(ctx, -44, -132, 14, 16, cream);
+  px(ctx, 30, -132, 14, 16, cream);
+  px(ctx, -42, -130, 7, 9, pal.glow);
+  px(ctx, 35, -130, 7, 9, pal.glow);
+  px(ctx, -52, -48, 16, 18, pal.accent);
+  px(ctx, -50, -46, 12, 14, pal.glow);
+  px(ctx, -56, -24 + tail, 14, 9, mane);
+  px(ctx, -66, -18 + tail, 12, 8, shade(mane, 30));
+  px(ctx, -28, -8 + bob, 9, 4, pal.metal);
+  px(ctx, 19, -8 - bob, 9, 4, pal.glow);
+  px(ctx, -26, -5 + bob, 6, 3, pal.accent);
+  px(ctx, 20, -5 - bob, 6, 3, pal.glow);
+  px(ctx, -38, -34, 10, 12, pal.metal);
+  px(ctx, 28, -34, 10, 12, pal.glow);
+  px(ctx, -30, -28, 10, 8, pal.metal);
+  px(ctx, 20, -28, 10, 8, pal.glow);
+  px(ctx, -28, -26, 6, 4, pal.accent);
+  px(ctx, 22, -26, 6, 4, pal.glow);
+  px(ctx, -14, -58, 28, 6, '#152033');
+  px(ctx, -12, -57, 10, 4, nightKnight ? '#d7e6f5' : pal.glow);
+  px(ctx, 2, -57, 10, 4, nightKnight ? '#d7e6f5' : pal.glow);
+  px(ctx, -9, -56, 2, 2, '#ffffff');
+  px(ctx, 6, -56, 2, 2, '#ffffff');
 
 }
 
@@ -2692,6 +2719,31 @@ function drawEmberPaladin(ctx, pal, bob, slash, t) {
   px(ctx, 5, -58, 3, 3, '#1a1420');
   px(ctx, -9, -57, 1, 1, '#ffffff');
   px(ctx, 6, -57, 1, 1, '#ffffff');
+  /* dash-jump-skill-upgrade */
+  px(ctx, 8, -94, 42, 36, pal.metal);
+  px(ctx, 12, -90, 34, 28, pal.glow);
+  px(ctx, 16, -86, 26, 20, '#fff1c2');
+  px(ctx, 20, -82, 18, 12, '#ffffff');
+  px(ctx, -24, -46, 48, 14, pal.glow);
+  px(ctx, -20, -44, 40, 7, '#fff1c2');
+  px(ctx, -42, -166 + spark, 16, 18, '#fff6d0');
+  px(ctx, -40, -184 + spark, 12, 16, '#ffffff');
+  px(ctx, -26, -80, 16, 14, pal.glow);
+  px(ctx, 10, -80, 16, 14, pal.glow);
+  px(ctx, -52, -66 + bellows, 16, 22, pal.accent);
+  px(ctx, -28, -58 - bellows, 16, 22, pal.secondary);
+  px(ctx, -22, -8 + bob, 9, 4, pal.glow);
+  px(ctx, 13, -8 - bob, 9, 4, pal.accent);
+  px(ctx, -20, -5 + bob, 6, 3, pal.metal);
+  px(ctx, 14, -5 - bob, 6, 3, pal.glow);
+  px(ctx, -28, -28, 10, 8, pal.glow);
+  px(ctx, 18, -28, 10, 8, pal.accent);
+  px(ctx, -26, -26, 6, 4, pal.metal);
+  px(ctx, 20, -26, 6, 4, pal.glow);
+  px(ctx, -10, -58, 3, 3, '#1a1420');
+  px(ctx, 5, -58, 3, 3, '#1a1420');
+  px(ctx, -9, -57, 1, 1, '#ffffff');
+  px(ctx, 6, -57, 1, 1, '#ffffff');
 
 }
 
@@ -3214,6 +3266,32 @@ function drawFrostLancer(ctx, pal, bob, slash, t) {
   px(ctx, 2, -54, 4, 4, '#1a1420');
   px(ctx, -5, -53, 1, 1, '#ffffff');
   px(ctx, 3, -53, 1, 1, '#ffffff');
+  /* dash-jump-skill-upgrade */
+  px(ctx, -34, -124, 16, 38, pal.accent);
+  px(ctx, 18, -124, 16, 38, pal.accent);
+  px(ctx, -42, -146, 18, 20, pal.glow);
+  px(ctx, 24, -146, 18, 20, pal.glow);
+  px(ctx, -46, -160, 14, 16, '#ffffff');
+  px(ctx, 32, -160, 14, 16, '#ffffff');
+  px(ctx, -24, -86, 48, 16, fur);
+  px(ctx, 22, -102, 18, 52, pal.metal);
+  px(ctx, 24, -122, 16, 24, pal.glow);
+  px(ctx, 25, -140, 14, 20, '#ffffff');
+  px(ctx, 27, -152, 10, 14, '#d7f6ff');
+  px(ctx, -16, -70, 14, 8, '#d7f6ff');
+  px(ctx, -22, -8 + bob, 9, 4, fur);
+  px(ctx, 13, -8 - bob, 9, 4, shade(fur, 16));
+  px(ctx, -20, -5 + bob, 6, 3, shade(fur, 22));
+  px(ctx, 14, -5 - bob, 6, 3, fur);
+  px(ctx, -26, -28, 10, 8, fur);
+  px(ctx, 16, -28, 10, 8, shade(fur, 16));
+  px(ctx, -24, -26, 6, 4, shade(fur, 22));
+  px(ctx, 18, -26, 6, 4, fur);
+  px(ctx, -9, -58, 18, 12, pal.skin);
+  px(ctx, -6, -54, 4, 4, '#1a1420');
+  px(ctx, 2, -54, 4, 4, '#1a1420');
+  px(ctx, -5, -53, 1, 1, '#ffffff');
+  px(ctx, 3, -53, 1, 1, '#ffffff');
 
 }
 
@@ -3667,6 +3745,31 @@ function drawStormArcher(ctx, pal, bob, slash, t) {
   px(ctx, 12, -8 - bob, 8, 4, pal.glow);
   px(ctx, -16, -5 + bob, 5, 3, pal.glow);
   px(ctx, 13, -5 - bob, 5, 3, pal.accent);
+  px(ctx, -9, -56, 18, 12, pal.skin);
+  px(ctx, -6, -52, 4, 4, '#1a1420');
+  px(ctx, 2, -52, 4, 4, '#1a1420');
+  px(ctx, -5, -51, 1, 1, '#ffffff');
+  px(ctx, 3, -51, 1, 1, '#ffffff');
+  /* dash-jump-skill-upgrade */
+  px(ctx, 14, -108, 16, 96, pal.accent);
+  px(ctx, 10, -104, 14, 18, pal.glow);
+  px(ctx, 10, -20, 14, 18, pal.glow);
+  px(ctx, 36, -86, 8, 44, '#ffffff');
+  px(ctx, -30, -102, 18, 26, pal.glow);
+  px(ctx, -36, -94, 16, 20, pal.accent);
+  px(ctx, -38, -50, 20, 38, pal.secondary);
+  px(ctx, -36, -66, 7, 24, pal.metal);
+  px(ctx, -32, -68, 7, 24, pal.glow);
+  px(ctx, -28, -66, 7, 24, '#ffe56a');
+  px(ctx, -16, -94, 32, 8, pal.accent);
+  px(ctx, -20, -8 + bob, 9, 4, pal.accent);
+  px(ctx, 13, -8 - bob, 9, 4, pal.glow);
+  px(ctx, -18, -5 + bob, 6, 3, pal.glow);
+  px(ctx, 14, -5 - bob, 6, 3, pal.accent);
+  px(ctx, -24, -28, 8, 8, pal.accent);
+  px(ctx, 16, -28, 8, 8, pal.glow);
+  px(ctx, -22, -26, 5, 4, pal.glow);
+  px(ctx, 17, -26, 5, 4, pal.accent);
   px(ctx, -9, -56, 18, 12, pal.skin);
   px(ctx, -6, -52, 4, 4, '#1a1420');
   px(ctx, 2, -52, 4, 4, '#1a1420');
@@ -4153,6 +4256,32 @@ function drawShadowRogue(ctx, pal, bob, slash, t) {
   px(ctx, 6, -52, 3, 3, '#1a1420');
   px(ctx, -8, -51, 1, 1, '#ffffff');
   px(ctx, 7, -51, 1, 1, '#ffffff');
+  px(ctx, -12, -58, 24, 16, pal.skin);
+  px(ctx, -11, -53, 8, 5, '#f4f0ff');
+  px(ctx, 3, -53, 8, 5, '#f4f0ff');
+  px(ctx, -9, -52, 3, 3, '#1a1420');
+  px(ctx, 6, -52, 3, 3, '#1a1420');
+  px(ctx, -8, -51, 1, 1, '#ffffff');
+  px(ctx, 7, -51, 1, 1, '#ffffff');
+  /* dash-jump-skill-upgrade */
+  px(ctx, -28, -98, 56, 26, pal.secondary);
+  px(ctx, -24, -94, 48, 16, shade(pal.secondary, 18));
+  px(ctx, -20, -78, 40, 14, '#152033');
+  px(ctx, 30 + scarf, -50, 44, 10, pal.cape);
+  px(ctx, 64 + scarf, -46, 24, 8, shade(pal.cape, 24));
+  px(ctx, 24, -38, 30, 9, pal.metal);
+  px(ctx, 50, -40, 16, 16, pal.glow);
+  px(ctx, -42, -38, 30, 9, pal.metal);
+  px(ctx, -56, -40, 16, 16, pal.glow);
+  px(ctx, -16, -66, 32, 8, pal.accent);
+  px(ctx, -20, -8 + bob, 9, 4, pal.metal);
+  px(ctx, 13, -8 - bob, 9, 4, pal.glow);
+  px(ctx, -18, -5 + bob, 6, 3, pal.glow);
+  px(ctx, 14, -5 - bob, 6, 3, pal.accent);
+  px(ctx, -24, -28, 8, 8, pal.metal);
+  px(ctx, 16, -28, 8, 8, pal.glow);
+  px(ctx, -22, -26, 5, 4, pal.glow);
+  px(ctx, 17, -26, 5, 4, pal.accent);
   px(ctx, -12, -58, 24, 16, pal.skin);
   px(ctx, -11, -53, 8, 5, '#f4f0ff');
   px(ctx, 3, -53, 8, 5, '#f4f0ff');
