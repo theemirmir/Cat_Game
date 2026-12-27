@@ -1883,6 +1883,23 @@ function drawHornedKnight(ctx, pal, bob, slash, t) {
   px(ctx, 10, -12 - bob, 8, 3, pal.metal);
   px(ctx, -16, -10 + bob, 4, 2, pal.accent);
   px(ctx, 12, -10 - bob, 4, 2, pal.glow);
+
+  px(ctx, -38, -58, 5, 6, shade(mane, 40));
+  px(ctx, 33, -58, 5, 6, shade(mane, 40));
+  px(ctx, -36, -56, 2, 3, shade(mane, 52));
+  px(ctx, 34, -56, 2, 3, shade(mane, 52));
+  px(ctx, -24, -84, 4, 4, pal.metal);
+  px(ctx, 20, -84, 4, 4, pal.metal);
+  px(ctx, -22, -82, 2, 2, pal.glow);
+  px(ctx, 22, -82, 2, 2, pal.glow);
+  px(ctx, -42, -40, 4, 3, pal.accent);
+  px(ctx, -40, -38, 2, 2, pal.glow);
+  px(ctx, 26, -92, 3, 8, pal.glow);
+  px(ctx, 27, -88, 2, 4, '#ffffff');
+  px(ctx, -18, -14 + bob, 8, 3, pal.metal);
+  px(ctx, 10, -14 - bob, 8, 3, pal.metal);
+  px(ctx, -16, -12 + bob, 4, 2, pal.accent);
+  px(ctx, 12, -12 - bob, 4, 2, pal.glow);
   px(ctx, -14, -58, 28, 6, '#152033');
   px(ctx, -12, -57, 10, 4, nightKnight ? '#d7e6f5' : pal.glow);
   px(ctx, 2, -57, 10, 4, nightKnight ? '#d7e6f5' : pal.glow);
@@ -2245,6 +2262,21 @@ function drawEmberPaladin(ctx, pal, bob, slash, t) {
   px(ctx, 10, -16 - bob, 8, 3, pal.metal);
   px(ctx, -16, -14 + bob, 4, 2, pal.accent);
   px(ctx, 12, -14 - bob, 4, 2, pal.glow);
+
+  px(ctx, -8, -32, 16, 2, pal.glow);
+  px(ctx, -6, -30, 12, 2, '#fff1c2');
+  px(ctx, -40, -60, 4, 4, pal.accent);
+  px(ctx, -38, -58, 2, 2, pal.glow);
+  px(ctx, 28, -58, 6, 3, pal.metal);
+  px(ctx, 30, -56, 3, 2, pal.glow);
+  px(ctx, 34, -80, 4, 4, pal.accent);
+  px(ctx, 35, -78, 2, 2, '#fff1c2');
+  px(ctx, -12, -72, 24, 2, pal.glow);
+  px(ctx, -8, -70, 16, 2, '#fff1c2');
+  px(ctx, -18, -18 + bob, 8, 3, pal.metal);
+  px(ctx, 10, -18 - bob, 8, 3, pal.metal);
+  px(ctx, -16, -16 + bob, 4, 2, pal.accent);
+  px(ctx, 12, -16 - bob, 4, 2, pal.glow);
   px(ctx, -10, -58, 3, 3, '#1a1420');
   px(ctx, 5, -58, 3, 3, '#1a1420');
   px(ctx, -9, -57, 1, 1, '#ffffff');
@@ -2583,6 +2615,21 @@ function drawFrostLancer(ctx, pal, bob, slash, t) {
   px(ctx, 10, -18 - bob, 6, 3, fur);
   px(ctx, -14, -16 + bob, 3, 2, shade(fur, 16));
   px(ctx, 12, -16 - bob, 3, 2, shade(fur, 16));
+
+  px(ctx, -20, -82, 40, 2, hood);
+  px(ctx, -16, -80, 32, 2, shade(hood, 18));
+  px(ctx, -18, -66, 4, 6, shade(fur, 24));
+  px(ctx, 14, -66, 4, 6, shade(fur, 24));
+  px(ctx, 22, -44, 8, 3, pal.metal);
+  px(ctx, 24, -42, 4, 2, pal.glow);
+  px(ctx, -8, -96, 4, 4, pal.glow);
+  px(ctx, -6, -94, 2, 2, '#ffffff');
+  px(ctx, 8, -96, 4, 4, pal.accent);
+  px(ctx, 10, -94, 2, 2, '#d7f6ff');
+  px(ctx, -16, -20 + bob, 6, 3, fur);
+  px(ctx, 10, -20 - bob, 6, 3, fur);
+  px(ctx, -14, -18 + bob, 3, 2, shade(fur, 16));
+  px(ctx, 12, -18 - bob, 3, 2, shade(fur, 16));
   px(ctx, -9, -58, 18, 12, pal.skin);
   px(ctx, -6, -54, 4, 4, '#1a1420');
   px(ctx, 2, -54, 4, 4, '#1a1420');
@@ -2888,6 +2935,17 @@ function drawStormArcher(ctx, pal, bob, slash, t) {
   px(ctx, 20, -42, 1, 4, pal.glow);
   px(ctx, -16, -16 + bob, 6, 3, pal.accent);
   px(ctx, 10, -16 - bob, 6, 3, pal.glow);
+
+  px(ctx, -42, -78, 6, 2, pal.metal);
+  px(ctx, -40, -76, 3, 2, pal.glow);
+  px(ctx, -6, -84, 12, 2, pal.accent);
+  px(ctx, -4, -82, 8, 2, '#ffe56a');
+  px(ctx, 18, -42, 6, 3, pal.metal);
+  px(ctx, 20, -40, 3, 2, pal.glow);
+  px(ctx, 19, -48, 2, 8, '#ffffff');
+  px(ctx, 20, -44, 1, 4, pal.glow);
+  px(ctx, -16, -18 + bob, 6, 3, pal.accent);
+  px(ctx, 10, -18 - bob, 6, 3, pal.glow);
   px(ctx, -9, -56, 18, 12, pal.skin);
   px(ctx, -6, -52, 4, 4, '#1a1420');
   px(ctx, 2, -52, 4, 4, '#1a1420');
@@ -3195,6 +3253,20 @@ function drawShadowRogue(ctx, pal, bob, slash, t) {
   px(ctx, 44 + scarf, -24, 5, 2, pal.glow);
   px(ctx, -16, -14 + bob, 6, 3, pal.metal);
   px(ctx, 10, -14 - bob, 6, 3, pal.metal);
+
+  px(ctx, -8, -86, 16, 2, pal.glow);
+  px(ctx, -4, -84, 8, 2, '#ffffff');
+  px(ctx, -22, -76, 8, 3, shade(pal.secondary, 24));
+  px(ctx, 14, -76, 8, 3, shade(pal.secondary, 24));
+  px(ctx, -32, -60, 3, 8, pal.metal);
+  px(ctx, -30, -56, 2, 4, '#ffffff');
+  px(ctx, 28, -62, 3, 8, pal.metal);
+  px(ctx, 30, -58, 2, 4, pal.glow);
+  px(ctx, 8, -46, 6, 4, pal.accent);
+  px(ctx, 10, -44, 3, 2, pal.glow);
+  px(ctx, 46 + scarf, -22, 5, 2, pal.glow);
+  px(ctx, -16, -16 + bob, 6, 3, pal.metal);
+  px(ctx, 10, -16 - bob, 6, 3, pal.metal);
   px(ctx, -11, -53, 8, 5, '#f4f0ff');
   px(ctx, 3, -53, 8, 5, '#f4f0ff');
   px(ctx, -9, -52, 3, 3, '#1a1420');
