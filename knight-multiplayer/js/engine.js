@@ -1176,6 +1176,10 @@ function useSkill(state, f) {
     applyDashJumpLandDropLandDropLandSkill(state, f);
     f.dashJumpLandDropLandDropLandT = 0;
   }
+  if ((f.dashJumpLandDropLandDropLandDropLandT || 0) > 0 && f.onGround) {
+    applyDashJumpLandDropLandDropLandDropLandSkill(state, f);
+    f.dashJumpLandDropLandDropLandDropLandT = 0;
+  }
 }
 
 function useUlt(state, f) {
@@ -4215,6 +4219,57 @@ function applyDashJumpLandDropLandDropLandDropLandAttack(state, f) {
   if (id === 'crown-sovereign') addZone(state, { x: f.x - 58, y: f.y - 16, w: 120, h: 14, life: 0.54, dmg: 3, owner: f, kind: 'slam', color: '#ffe27a' });
 }
 
+
+function applyDashJumpLandDropLandDropLandDropLandSkill(state, f) {
+  const id = charById(f.charId).id;
+  if (id === 'horned-knight') {
+    addZone(state, { x: f.x - 10, y: f.y - 34, w: 20, h: 34, life: 4.1, dmg: 5, owner: f, kind: 'hornspike', color: '#f2c43a' });
+    addZone(state, { x: f.x + f.facing * 56 - 8, y: f.y - 30, w: 16, h: 30, life: 3.8, dmg: 4, owner: f, kind: 'hornspike', color: '#fff6d0' });
+    addZone(state, { x: f.x - 76, y: f.y - 42, w: 152, h: 42, life: 0.54, dmg: 5, owner: f, kind: 'slam', color: '#fff6d0' });
+    for (const o of state.fighters) {
+      if (o !== f && o.alive && Math.hypot(o.x - f.x, o.y - f.y) < 118) {
+        o.stun = Math.max(o.stun, 0.22);
+        o.vx += Math.sign(o.x - f.x || 1) * 236;
+      }
+    }
+  }
+  if (id === 'ember-paladin' && (f.shield || 0) > 0) {
+    addZone(state, { x: f.x - 56, y: f.y - 10, w: 116, h: 10, life: 1.85, dmg: 3, owner: f, kind: 'magma', color: '#ff7a2a' });
+    addZone(state, { x: f.x - 10, y: f.y - 70, w: 20, h: 72, life: 0.68, dmg: 4, owner: f, kind: 'pillar', color: '#ffb347' });
+    addProj(state, { x: f.x, y: f.y - 14, vx: f.facing * 218, vy: 60, owner: f, dmg: 3, color: '#ffb347', grav: 420, bounce: 1, life: 0.72, w: 6, h: 6, kind: 'ember' });
+  }
+  if (id === 'frost-lancer' && ((f.iceWall || 0) > 0 || (f.iceTrail || 0) > 0)) {
+    addZone(state, { x: f.x + f.facing * 48 - 6, y: f.y - 32, w: 12, h: 32, life: 2.1, dmg: 3, owner: f, kind: 'ice', color: '#ffffff' });
+    addZone(state, { x: f.x - 56, y: f.y - 16, w: 116, h: 16, life: 0.68, dmg: 3, owner: f, kind: 'freeze', color: '#d7f6ff' });
+    addProj(state, { x: f.x, y: f.y - 16, vx: f.facing * 342, vy: -40, owner: f, dmg: 3, color: '#d7f6ff', life: 0.72, w: 6, h: 6, kind: 'ice' });
+    for (const o of state.fighters) if (o !== f && o.alive && Math.hypot(o.x - f.x, o.y - f.y) < 106) o.slow = Math.max(o.slow, 0.74);
+  }
+  if (id === 'storm-archer' && (f.stormBuff || 0) > 0) {
+    addProj(state, { x: f.x - 8, y: f.y - 16, vx: f.facing * 20, vy: 480, owner: f, dmg: 5, color: '#ffe56a', life: 1.0, kind: 'arrow', w: 4, h: 12, pierce: 1 });
+    addProj(state, { x: f.x + 8, y: f.y - 16, vx: f.facing * 120, vy: 460, owner: f, dmg: 4, color: '#ffffff', life: 0.96, kind: 'arrow', w: 4, h: 12, pierce: 1 });
+    addZone(state, { x: f.x - 52, y: f.y - 8, w: 108, h: 14, life: 0.56, dmg: 3, owner: f, kind: 'bolt', color: '#ffffff' });
+  }
+  if (id === 'shadow-rogue' && (f.stealth || 0) > 0) {
+    addZone(state, { x: f.x - 48, y: f.y - 72, w: 100, h: 70, life: 1.92, dmg: 4, owner: f, kind: 'afterimage', color: '#ff8aa8' });
+    addZone(state, { x: f.x - f.facing * 46 - 14, y: f.y - 66, w: 54, h: 64, life: 1.72, dmg: 3, owner: f, kind: 'afterimage', color: '#d46ae0' });
+  }
+  if (id === 'grove-druid') addZone(state, { x: f.x - 56, y: f.y - 16, w: 116, h: 16, life: 0.74, dmg: 2, owner: f, kind: 'pollen', color: '#b6ff7a' });
+  if (id === 'iron-golem') addZone(state, { x: f.x - 64, y: f.y - 12, w: 132, h: 12, life: 0.56, dmg: 4, owner: f, kind: 'slam', color: '#c5ced8' });
+  if (id === 'sky-monk') addZone(state, { x: f.x - 58, y: f.y - 18, w: 124, h: 16, life: 0.58, dmg: 3, owner: f, kind: 'spark', color: '#ffd27a' });
+  if (id === 'tide-mage') addZone(state, { x: f.x - 56, y: f.y - 12, w: 116, h: 12, life: 1.55, dmg: 2, owner: f, kind: 'freeze', color: '#7ae0ff' });
+  if (id === 'bone-reaper') addZone(state, { x: f.x - 58, y: f.y - 28, w: 120, h: 24, life: 0.58, dmg: 3, owner: f, kind: 'smoke', color: '#c9f0a8' });
+  if (id === 'crystal-guard') addProj(state, { x: f.x, y: f.y - 20, vx: f.facing * 362, vy: -40, owner: f, dmg: 3, color: '#9af0ff', life: 0.7, w: 6, h: 6, bounce: 1 });
+  if (id === 'venom-assassin') addZone(state, { x: f.x - 54, y: f.y - 14, w: 112, h: 14, life: 1.65, dmg: 2, owner: f, kind: 'pollen', color: '#9dff6a' });
+  if (id === 'solar-cleric') addZone(state, { x: f.x - 52, y: f.y - 12, w: 108, h: 12, life: 1.65, dmg: 0, owner: f, kind: 'heal', color: '#ffe98a' });
+  if (id === 'gear-tinker') addZone(state, { x: f.x - 52, y: f.y - 10, w: 108, h: 10, life: 0.56, dmg: 3, owner: f, kind: 'spark', color: '#ffcc66' });
+  if (id === 'wind-dancer') addZone(state, { x: f.x - 60, y: f.y - 18, w: 124, h: 16, life: 0.58, dmg: 3, owner: f, kind: 'slash', color: '#b8fff4' });
+  if (id === 'magma-brute') addZone(state, { x: f.x - 56, y: f.y - 10, w: 116, h: 10, life: 1.65, dmg: 3, owner: f, kind: 'magma', color: '#ff7a2a' });
+  if (id === 'phantom-bard') addProj(state, { x: f.x, y: f.y - 24, vx: f.facing * 362, vy: -70, owner: f, dmg: 3, color: '#f0a0ff', bounce: 1, grav: 160, life: 0.82 });
+  if (id === 'void-walker') addZone(state, { x: f.x - 52, y: f.y - 32, w: 108, h: 26, life: 0.62, dmg: 3, owner: f, kind: 'well', color: '#9a7aff' });
+  if (id === 'bloom-alchemist') addProj(state, { x: f.x, y: f.y - 26, vx: f.facing * 322, vy: -130, owner: f, dmg: 3, color: '#9dffb0', grav: 600, life: 0.82, kind: 'flask' });
+  if (id === 'crown-sovereign') addZone(state, { x: f.x - 60, y: f.y - 16, w: 124, h: 14, life: 0.56, dmg: 3, owner: f, kind: 'slam', color: '#ffe27a' });
+}
+
 function applyFastFallLand(state, f) {
   const id = charById(f.charId).id;
   if (id === 'horned-knight') {
@@ -4323,6 +4378,7 @@ function aiInput(state, f) {
   if ((f.dashJumpLandDropLandDropLandT || 0) > 0 && f.onGround && Math.random() < 0.16) input.jump = true;
   if ((f.dashJumpLandDropLandDropLandT || 0) > 0 && f.onGround && Math.random() < 0.14) input.down = true;
   if ((f.dashJumpLandDropLandDropLandDropLandT || 0) > 0 && f.onGround && Math.random() < 0.42) input.atk = true;
+  if ((f.dashJumpLandDropLandDropLandDropLandT || 0) > 0 && f.onGround && f.skillCd <= 0 && Math.random() < 0.34) input.skill = true;
   return input;
 }
 
@@ -5349,6 +5405,14 @@ function drawArenaBackdrop(ctx, arena, time) {
     ctx.fillRect(523, 520, 4, 4);
     ctx.fillStyle = 'rgba(201,212,255,0.16)';
     ctx.fillRect(668, 304 + Math.sin(time * 2.9) * 5, 28, 6);
+    ctx.fillStyle = '#2a2430';
+    ctx.fillRect(764, 524, 10, 18);
+    ctx.fillRect(504, 516, 10, 26);
+    ctx.fillStyle = '#c9d4ff';
+    ctx.fillRect(767, 532, 4, 4);
+    ctx.fillRect(507, 524, 4, 4);
+    ctx.fillStyle = 'rgba(201,212,255,0.14)';
+    ctx.fillRect(692, 316 + Math.sin(time * 3.0) * 5, 24, 6);
   }
   if (arena.id === 'temple') {
     ctx.fillStyle = 'rgba(255,255,255,0.18)';
@@ -5718,6 +5782,14 @@ function drawArenaBackdrop(ctx, arena, time) {
     ctx.fillRect(516, 508, 18, 8);
     ctx.fillStyle = 'rgba(255,255,255,0.12)';
     ctx.fillRect(688, 296 + Math.sin(time * 2.9) * 5, 24, 8);
+    ctx.fillStyle = '#e8d8a0';
+    ctx.fillRect(764, 532, 10, 12);
+    ctx.fillRect(504, 524, 10, 18);
+    ctx.fillStyle = '#fff4c8';
+    ctx.fillRect(760, 520, 18, 8);
+    ctx.fillRect(500, 512, 18, 8);
+    ctx.fillStyle = 'rgba(255,255,255,0.1)';
+    ctx.fillRect(712, 308 + Math.sin(time * 3.0) * 5, 20, 8);
   }
   if (arena.id === 'caldera') {
     ctx.fillStyle = 'rgba(255,90,30,0.2)';
@@ -6122,6 +6194,14 @@ function drawArenaBackdrop(ctx, arena, time) {
     ctx.fillRect(523, 544 + Math.cos(time * 6.3) * 3, 4, 4);
     ctx.fillStyle = 'rgba(255,122,42,0.05)';
     ctx.fillRect(688, 308 + Math.sin(time * 3.6) * 5, 24, 8);
+    ctx.fillStyle = '#1a0a06';
+    ctx.fillRect(764, 548, 10, 8);
+    ctx.fillRect(504, 540, 10, 16);
+    ctx.fillStyle = '#ff7a2a';
+    ctx.fillRect(767, 554 + Math.sin(time * 6.4) * 3, 4, 4);
+    ctx.fillRect(507, 548 + Math.cos(time * 6.4) * 3, 4, 4);
+    ctx.fillStyle = 'rgba(255,122,42,0.04)';
+    ctx.fillRect(712, 320 + Math.sin(time * 3.7) * 5, 20, 8);
   }
   if (arena.id === 'citadel') {
     ctx.fillStyle = 'rgba(255,255,255,0.22)';
@@ -6504,6 +6584,14 @@ function drawArenaBackdrop(ctx, arena, time) {
     ctx.fillRect(516, 520, 18, 8);
     ctx.fillStyle = 'rgba(255,255,255,0.1)';
     ctx.fillRect(688, 284 + Math.sin(time * 2.7) * 4, 24, 8);
+    ctx.fillStyle = '#d7eef8';
+    ctx.fillRect(764, 540, 10, 8);
+    ctx.fillRect(504, 532, 10, 14);
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(760, 532, 18, 8);
+    ctx.fillRect(500, 524, 18, 8);
+    ctx.fillStyle = 'rgba(255,255,255,0.08)';
+    ctx.fillRect(712, 296 + Math.sin(time * 2.8) * 4, 20, 8);
   }
   if (arena.id === 'foundry') {
     ctx.fillStyle = 'rgba(90,208,255,0.14)';
@@ -6933,6 +7021,15 @@ function drawArenaBackdrop(ctx, arena, time) {
     ctx.fillRect(523, 546, 4, 4);
     ctx.fillStyle = 'rgba(90,208,255,0.07)';
     ctx.fillRect(688, 242 + Math.sin(time * 3.2) * 4, 24, 6);
+    ctx.fillStyle = '#2a3358';
+    ctx.fillRect(764, 552, 10, 8);
+    ctx.fillRect(504, 544, 10, 14);
+    ctx.fillStyle = '#5ad0ff';
+    ctx.fillRect(767, 558, 4, 4);
+    ctx.fillStyle = '#ff7ad0';
+    ctx.fillRect(507, 550, 4, 4);
+    ctx.fillStyle = 'rgba(90,208,255,0.06)';
+    ctx.fillRect(712, 254 + Math.sin(time * 3.3) * 4, 20, 6);
   }
   if (arena.id === 'verdant') {
     ctx.fillStyle = 'rgba(255,255,255,0.22)';
