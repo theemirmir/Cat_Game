@@ -152,7 +152,7 @@ function renderArenas() {
   ARENAS.forEach((ar) => {
     const btn = document.createElement('button');
     btn.className = 'card' + (ar.id === save.arenaId ? ' selected' : '');
-    btn.innerHTML = '<canvas class="arena-thumb" width="160" height="118"></canvas><h3></h3><p></p>';
+    btn.innerHTML = '<canvas class="arena-thumb" width="200" height="110"></canvas><h3></h3><p></p>';
     drawArenaThumb(btn.querySelector('canvas'), ar);
     btn.querySelector('h3').textContent = ar.name;
     btn.querySelector('p').textContent = ar.desc;

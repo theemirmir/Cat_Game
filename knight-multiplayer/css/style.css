@@ -132,7 +132,7 @@ body { min-height: 100vh; }
 
 .card canvas.arena-thumb {
   height: auto;
-  aspect-ratio: 160 / 118;
+  aspect-ratio: 40 / 22;
   background: #101726;
 }
 
@@ -345,7 +345,8 @@ body.in-match #app { padding-top: 8px; }
 .arena-thumb {
   display: block;
   width: 100%;
-  height: 118px;
+  height: auto;
+  aspect-ratio: 40 / 22;
   border-radius: 10px;
   margin-bottom: 8px;
   image-rendering: pixelated;
@@ -370,8 +371,8 @@ body.in-match #app { padding-top: 8px; }
   .roster { grid-template-columns: 1fr; }
   .touch-pad { display: flex; }
   #view-skins .preview, #view-skins .preview canvas { height: 360px; min-height: 360px; }
-  #view-skins { padding-bottom: 240px; }
-  #skin-grid { padding-bottom: 140px; }
+  #view-skins { padding-bottom: 280px; }
+  #skin-grid { padding-bottom: 180px; }
   #shop-status:not(:empty) {
     position: fixed;
     left: 12px;
