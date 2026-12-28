@@ -7,8 +7,8 @@ const CHARACTERS = [
     id: 'horned-knight', name: '角盔騎士', title: '王國先鋒', model: 'knight',
     hp: 110, speed: 230, jump: 640, weight: 1,
     skillCd: 4.0, ultCd: 10.5,
-    basic: { name: '誓言之刃', desc: '前方揮砍並射出劍氣。砍中角印會引爆角刺。衝刺中攻擊會變成犄角衝刺頂擊。' },
-    skill: { name: '犄角衝鋒', desc: '向前猛衝並豎起角刺。空中使用會變成犄角墜擊。衝刺中攻擊會變成犄角頂擊。' },
+    basic: { name: '誓言之刃', desc: '前方揮砍並射出劍氣。砍中角印會引爆角刺。衝刺中攻擊會變成犄角頂擊。' },
+    skill: { name: '犄角衝鋒', desc: '向前猛衝並豎起角刺。場上有兩根以上角刺時會鎖成角籠。空中使用會變成犄角墜擊。' },
     ult: { name: '戰旗震波', desc: '插旗爆發震波並發出獅吼。旗幟期間提升傷害，並引爆角印與場上角刺。' },
     passive: { name: '不退', desc: '衝刺時盾牌會撞開前方敵人。靠近角刺或戰旗時獲得短暫護甲。' },
     pal: { primary: '#3a78d4', secondary: '#1d3f78', metal: '#d9e4f5', glow: '#9ad0ff', cape: '#2457a8', skin: '#f0c4a0', accent: '#f2c43a' }
@@ -20,7 +20,7 @@ const CHARACTERS = [
     basic: { name: '燼錘', desc: '沉重錘擊，命中後灼燒並累積爐熱。第三錘會引爆爐心並留下熔岩。衝刺中攻擊會砸出熔岩並升起短火柱。' },
     skill: { name: '炭火壁壘', desc: '舉盾形成灼燒光環。爐心過熱時，舉盾會把熱量砸成熔岩。空中使用會變成熔錘墜擊。' },
     ult: { name: '烙印隕石', desc: '三道火柱升起，中央落下隕石。落地後留下燃燒地面。' },
-    passive: { name: '餘溫', desc: '奔跑時留下火星。爐熱滿三層會過熱，過熱衝刺會變成熔岩滑步。' },
+    passive: { name: '餘溫', desc: '奔跑時留下火星。爐熱滿三層會過熱，過熱時跳躍會噴出爐心並把自己頂高。' },
     pal: { primary: '#c4492c', secondary: '#6e2214', metal: '#f0d2a0', glow: '#ffb347', cape: '#8a2a16', skin: '#e8b48a', accent: '#ffdf7a' }
   },
   {
@@ -28,7 +28,7 @@ const CHARACTERS = [
     hp: 100, speed: 220, jump: 620, weight: 0.95,
     skillCd: 4.1, ultCd: 10.8,
     basic: { name: '冰晶突刺', desc: '超長距離槍刺，命中後緩速並累積寒意。刺中凍結對手會震碎冰殼。衝刺中攻擊會變成更長的冰晶衝刺突刺。' },
-    skill: { name: '霜痕滑步', desc: '滑冰突進並立起冰牆。冰牆消失時會碎成冰晶。空中使用會變成冰槍墜刺。' },
+    skill: { name: '霜痕滑步', desc: '滑冰突進並立起冰牆。冰牆消失時會碎成冰晶。空中使用會凝成冰橋並把自己托起。' },
     ult: { name: '冰川尖塔', desc: '腳下升起冰柱，擊飛並凍結對手。兩側再落下冰晶雨。' },
     passive: { name: '寒意', desc: '普攻附加緩速，連續命中三次會凍結對手。' },
     pal: { primary: '#3d86a8', secondary: '#245e78', metal: '#d4eef8', glow: '#9ad8ee', cape: '#2f6f90', skin: '#f3d2bc', accent: '#c5e8f6' }
@@ -37,7 +37,7 @@ const CHARACTERS = [
     id: 'storm-archer', name: '嵐弓手', title: '雷羽遊俠', model: 'archer',
     hp: 90, speed: 250, jump: 660, weight: 0.85,
     skillCd: 3.8, ultCd: 11.2,
-    basic: { name: '電羽箭', desc: '射出帶電箭矢，碰到牆壁會折返並裂成兩支電矢。衝刺中攻擊會射出貫穿雷矢。' },
+    basic: { name: '電羽箭', desc: '射出帶電箭矢，碰到牆壁會折返並裂成兩支電矢。蓄力雷矢命中會以雷索定身。衝刺中攻擊會射出貫穿雷矢。' },
     skill: { name: '躍雷', desc: '高跳電擊附近敵人，再射出三支落雷箭。落地處會留下雷阱。空中使用會改為俯衝落雷。' },
     ult: { name: '雷雲冠', desc: '召喚雷雲追擊場上對手。雷雲期間箭矢會帶電加速。' },
     passive: { name: '連鎖', desc: '每第三箭會彈向另一名敵人並留下雷印。' },
@@ -48,7 +48,7 @@ const CHARACTERS = [
     hp: 85, speed: 270, jump: 680, weight: 0.8,
     skillCd: 3.6, ultCd: 10.2,
     basic: { name: '雙匕連斬', desc: '快速兩段近戰，第二刀更痛。從背後命中會背刺並留下流血。衝刺中攻擊會補一刀並留下血色殘影。' },
-    skill: { name: '幽影步', desc: '閃到對手背後補刀並留下流血。短暫隱匿後下一擊更痛。空中使用會變成空中背刺。' },
+    skill: { name: '幽影步', desc: '閃到對手背後補刀並留下流血。附近沒有敵人且場上有殘影時，會與最遠殘影互換位置。空中使用會變成空中背刺。' },
     ult: { name: '夜幕', desc: '放出煙幕，期間隱匿並提高傷害。煙幕中移動會留下可傷人的殘影。' },
     passive: { name: '背刺', desc: '從背後命中造成額外傷害並流血，隱匿中的第一擊更痛。' },
     pal: { primary: '#7b88c8', secondary: '#4a5890', metal: '#f4f7ff', glow: '#efe6ff', cape: '#d46ae0', skin: '#f0d0b4', accent: '#ff8aa8' }
@@ -58,7 +58,7 @@ const CHARACTERS = [
     hp: 105, speed: 210, jump: 610, weight: 1,
     skillCd: 4.4, ultCd: 11.0,
     basic: { name: '藤杖橫掃', desc: '杖擊並輕微擊退，命中後短暫纏住對手。衝刺中攻擊會再濺出花粉。' },
-    skill: { name: '根鬚擒拿', desc: '藤蔓拉近一名敵人並短暫定身，腳下長出治療幼苗。空中使用會再灑下花粉。' },
+    skill: { name: '根鬚擒拿', desc: '藤蔓拉近一名敵人並短暫定身，腳下長出治療幼苗與活樹。空中使用會再灑下花粉。' },
     ult: { name: '花祭', desc: '治療自己並放出花粉傷害圈，外圈再綻開第二層花瓣。' },
     passive: { name: '再生', desc: '緩慢回復生命，站在治療幼苗上回復更快。' },
     pal: { primary: '#3f9a4a', secondary: '#1d5428', metal: '#d8f0b0', glow: '#b6ff7a', cape: '#2d7a38', skin: '#e2c09a', accent: '#f0d36a' }
@@ -68,7 +68,7 @@ const CHARACTERS = [
     hp: 160, speed: 150, jump: 480, weight: 1.6,
     skillCd: 4.8, ultCd: 12.0,
     basic: { name: '岩拳', desc: '沉重拳擊，擊退明顯並濺出碎石。衝刺中攻擊會再震出碎石並擊退。' },
-    skill: { name: '裂地踏', desc: '震地造成範圍傷害並短暫暈眩，落點兩側還會豎起岩壁。空中使用會變成墜地震擊。' },
+    skill: { name: '裂地踏', desc: '震地造成範圍傷害並短暫暈眩，落點兩側還會豎起岩壁與外圈石柱。空中使用會變成墜地震擊。' },
     ult: { name: '要塞姿態', desc: '短時間大幅減傷並震開貼近的敵人。姿態期間近戰會反彈部分傷害。' },
     passive: { name: '磐石', desc: '受到的擊退較弱，落地時更穩。' },
     pal: { primary: '#7d8794', secondary: '#3d4550', metal: '#c5ced8', glow: '#9ad0ff', cape: '#4d5662', skin: '#8b949e', accent: '#f0b429' }
@@ -78,7 +78,7 @@ const CHARACTERS = [
     hp: 95, speed: 255, jump: 700, weight: 0.82,
     skillCd: 3.7, ultCd: 10.6,
     basic: { name: '崩山掌', desc: '快速掌擊並帶有氣勁。第三掌會震出更遠的氣勁。衝刺中攻擊會送出更遠的氣勁。' },
-    skill: { name: '升龍踢', desc: '上踢擊飛附近敵人，落地再震出一圈氣浪。空中使用會改為下踢。' },
+    skill: { name: '升龍踢', desc: '上踢擊飛附近敵人，並震出一圈氣勁。空中使用會改為下踢。' },
     ult: { name: '旋風連打', desc: '原地旋身連續攻擊，並把靠近的敵人捲進旋風。' },
     passive: { name: '三疊跳', desc: '可進行第三次跳躍，空中移動更靈活。' },
     pal: { primary: '#e8a23a', secondary: '#8a5414', metal: '#ffe2a8', glow: '#ffd27a', cape: '#d4782a', skin: '#f0c8a4', accent: '#fff1c2' }
@@ -88,7 +88,7 @@ const CHARACTERS = [
     hp: 92, speed: 215, jump: 630, weight: 0.9,
     skillCd: 4.0, ultCd: 11.4,
     basic: { name: '水彈', desc: '射出水球，命中後濺出水花。站在自己的水窪上時水彈會更大。衝刺中攻擊會再射出一顆更大的水彈。' },
-    skill: { name: '推潮', desc: '掀起波浪推開並緩速敵人，地面留下濕滑水窪。空中使用會落下水珠。' },
+    skill: { name: '推潮', desc: '掀起波浪推開並緩速敵人，前方再升起水柱。空中使用會落下水珠。' },
     ult: { name: '泡泡護罩', desc: '護罩吸收傷害並在破裂時炸開。破裂後地面會留下水窪。' },
     passive: { name: '浮游', desc: '空中移動較靈活，下落時會輕輕漂浮。' },
     pal: { primary: '#1f6f9a', secondary: '#0e3a52', metal: '#c8f0ff', glow: '#7ae0ff', cape: '#155878', skin: '#efc7ae', accent: '#b8f4ff' }
@@ -98,7 +98,7 @@ const CHARACTERS = [
     hp: 100, speed: 205, jump: 600, weight: 1.05,
     skillCd: 4.3, ultCd: 10.9,
     basic: { name: '鐮月', desc: '寬弧斬擊並濺出魂火。砍中生命偏低的對手會再吸回少量生命。衝刺中攻擊會再掃出一道魂火。' },
-    skill: { name: '汲魂', desc: '吸取前方生命並回復自己，同時把對手拉近。空中使用會變成下墜鐮斬。' },
+    skill: { name: '汲魂', desc: '吸取前方生命並回復自己，同時放出追魂火。空中使用會變成下墜鐮斬。' },
     ult: { name: '墓旋', desc: '旋轉鐮刀攻擊四周，並放出一圈墓霧。墓霧中的敵人會被緩速。' },
     passive: { name: '收割', desc: '擊倒敵人時回復生命，並短暫提升移動速度。' },
     pal: { primary: '#8a74a0', secondary: '#4a3a5c', metal: '#f4efe4', glow: '#e4c8ff', cape: '#5a4868', skin: '#f4efe4', accent: '#c9f0a8' }
@@ -108,7 +108,7 @@ const CHARACTERS = [
     hp: 120, speed: 200, jump: 580, weight: 1.15,
     skillCd: 4.5, ultCd: 11.3,
     basic: { name: '晶盾撞擊', desc: '盾擊並濺出晶屑，晶屑會再彈向附近敵人。衝刺中攻擊會再彈出晶屑。' },
-    skill: { name: '折射壁', desc: '短暫反射彈道並提升護甲，前方再立起晶刺。空中使用會向下灑出晶片。' },
+    skill: { name: '折射壁', desc: '短暫反射彈道並提升護甲，前方再立起可折射的晶刺。空中使用會向下灑出晶片。' },
     ult: { name: '碎晶爆發', desc: '向四周射出晶片，中央再炸出一圈晶光。晶片碰到牆壁會折射一次。' },
     passive: { name: '回光', desc: '受到近戰時反彈少量傷害。成功反彈彈道時會回復少量生命。' },
     pal: { primary: '#3aa8b8', secondary: '#1a5a68', metal: '#d8f8ff', glow: '#7af0e8', cape: '#2a8898', skin: '#f0d4c4', accent: '#e8ffff' }
@@ -118,7 +118,7 @@ const CHARACTERS = [
     hp: 88, speed: 260, jump: 650, weight: 0.84,
     skillCd: 3.9, ultCd: 10.4,
     basic: { name: '淬毒刃', desc: '命中後附加中毒，連續命中會加深毒傷。衝刺中攻擊會再留下毒霧。' },
-    skill: { name: '吹箭', desc: '射出兩枚毒針，並在前方留下毒霧。空中使用會向下噴出毒霧。' },
+    skill: { name: '吹箭', desc: '射出兩枚毒針，並在前方留下持續毒霧。空中使用會向下噴出毒霧。' },
     ult: { name: '煙幕彈', desc: '隱匿並加速。煙幕中的敵人會被毒霧纏上，離開後仍會短暫中毒。' },
     passive: { name: '蝕骨', desc: '中毒目標持續掉血，毒傷會略微減速。' },
     pal: { primary: '#3f8f3a', secondary: '#1c4a1c', metal: '#c8e8a0', glow: '#9dff6a', cape: '#2a6a28', skin: '#d8b496', accent: '#d4ff7a' }
@@ -128,7 +128,7 @@ const CHARACTERS = [
     hp: 108, speed: 200, jump: 600, weight: 1,
     skillCd: 4.2, ultCd: 11.6,
     basic: { name: '聖光擊', desc: '光彈攻擊，命中後炸開一小圈聖光。衝刺中攻擊會再炸開一小圈聖光。' },
-    skill: { name: '日束', desc: '射出持續光束，並回復自身少量生命。光束末端再落下光柱。空中使用會改為向下光柱。' },
+    skill: { name: '日束', desc: '射出持續光束，並在腳邊留下治療日斑。光束末端再落下光柱。空中使用會改為向下光柱。' },
     ult: { name: '庇護所', desc: '放下治療光域。站在光域中會持續回復並獲得短暫護甲。' },
     passive: { name: '審判', desc: '對低生命敵人傷害提高。' },
     pal: { primary: '#f0c14a', secondary: '#8a6414', metal: '#fff4c8', glow: '#ffe98a', cape: '#e0a020', skin: '#f3d0b0', accent: '#fff6d0' }
@@ -138,7 +138,7 @@ const CHARACTERS = [
     hp: 98, speed: 210, jump: 590, weight: 1,
     skillCd: 5.0, ultCd: 11.8,
     basic: { name: '扳手敲擊', desc: '近戰敲打並彈出小齒輪。命中後會讓對方短暫緩速。衝刺中攻擊會再彈出齒輪。' },
-    skill: { name: '哨戒砲', desc: '放置自動砲台，砲台會鎖定最近敵人。空中使用會再投下震盪地雷。' },
+    skill: { name: '哨戒砲', desc: '放置自動砲台並立刻開火，同時彈出齒輪。空中使用會再投下震盪地雷。' },
     ult: { name: '震盪地雷', desc: '埋下延遲爆炸地雷。爆炸後會短暫暈眩踩中的敵人。' },
     passive: { name: '備件', desc: '砲台持續更久，地雷引爆更快。' },
     pal: { primary: '#c47a32', secondary: '#6a3c14', metal: '#e8d2a8', glow: '#ffcc66', cape: '#8a5420', skin: '#e8bc98', accent: '#7ad0ff' }
@@ -148,7 +148,7 @@ const CHARACTERS = [
     hp: 90, speed: 265, jump: 690, weight: 0.78,
     skillCd: 3.5, ultCd: 10.7,
     basic: { name: '扇刃', desc: '輕快斬擊並送出風刃，氣流會把對手輕輕推開。衝刺中攻擊會再送出風刃。' },
-    skill: { name: '疾風步', desc: '化作陣風穿越敵人，路徑留下風刃，終點再捲起小旋風。空中使用會再捲起風刃。' },
+    skill: { name: '疾風步', desc: '化作陣風穿越敵人，路徑留下風刃並把附近對手捲起。空中使用會再捲起風刃。' },
     ult: { name: '龍捲', desc: '放出移動龍捲風，把敵人捲向空中。龍捲經過的地面會留下風痕。' },
     passive: { name: '滑翔', desc: '按住跳躍可緩降，落地時幾乎沒有硬直。' },
     pal: { primary: '#7ad0c8', secondary: '#2a6e6a', metal: '#e8fffb', glow: '#b8fff4', cape: '#4aa8a0', skin: '#f0cbb4', accent: '#ffffff' }
@@ -158,7 +158,7 @@ const CHARACTERS = [
     hp: 145, speed: 170, jump: 520, weight: 1.45,
     skillCd: 4.7, ultCd: 11.7,
     basic: { name: '熔拳', desc: '燃燒重拳，命中後灼燒並濺出熔渣。衝刺中攻擊會再濺出熔渣。' },
-    skill: { name: '噴發', desc: '腳下熔岩噴起，把自己往上頂。落地再留下火點。空中使用會留下更大熔岩。' },
+    skill: { name: '噴發', desc: '腳下熔岩噴起，把自己往上頂，並留下更大熔池。空中使用會留下更大熔岩。' },
     ult: { name: '熔池', desc: '留下持續傷害的岩漿。熔池邊緣的熱浪會把靠近的敵人推開。' },
     passive: { name: '怒焰', desc: '生命偏低時散發灼熱光環。站在自己的熔岩上會獲得短暫護甲。' },
     pal: { primary: '#d4451c', secondary: '#6a1c0c', metal: '#ffb070', glow: '#ff7a2a', cape: '#8a2810', skin: '#c45a32', accent: '#ffd27a' }
@@ -168,7 +168,7 @@ const CHARACTERS = [
     hp: 94, speed: 225, jump: 640, weight: 0.88,
     skillCd: 4.1, ultCd: 11.1,
     basic: { name: '音符彈', desc: '射出彈跳音符，命中後再彈出一枚回音。衝刺中攻擊會再彈出一枚回音。' },
-    skill: { name: '不和諧', desc: '音波使敵人減速並受傷，同時射出兩枚彈跳音符。空中使用會再落下回音。' },
+    skill: { name: '不和諧', desc: '音波使敵人減速並受傷，同時射出可多次彈牆的音符。空中使用會再落下回音。' },
     ult: { name: '安可', desc: '脈衝擊暈附近對手，並再放出第二波音波。安可結束時自己會回復少量生命。' },
     passive: { name: '回響', desc: '音符可彈牆一次，彈牆後傷害略增。' },
     pal: { primary: '#d45ab8', secondary: '#6a2458', metal: '#f4d0ff', glow: '#f0a0ff', cape: '#9a3488', skin: '#efc4d4', accent: '#ffe08a' }
@@ -178,7 +178,7 @@ const CHARACTERS = [
     hp: 96, speed: 235, jump: 650, weight: 0.9,
     skillCd: 3.8, ultCd: 10.8,
     basic: { name: '虛彈', desc: '射出虛空彈，命中後留下裂隙並把對手拉近。衝刺中攻擊會再撕開一道裂隙。' },
-    skill: { name: '摺疊門', desc: '短距離傳送。起點裂隙會拉扯靠近的敵人，終點再炸開虛空波。空中使用會在落點留下裂隙。' },
+    skill: { name: '摺疊門', desc: '短距離傳送。起點裂隙會拉扯靠近的敵人，並留下持續裂隙。空中使用會在落點留下裂隙。' },
     ult: { name: '重力井', desc: '拉扯附近敵人。井心會持續造成虛空傷害。' },
     passive: { name: '輕界', desc: '下落較慢，空中可稍微調整方向。' },
     pal: { primary: '#8a78d4', secondary: '#5a4a98', metal: '#e8e0ff', glow: '#d4c4ff', cape: '#5a4a98', skin: '#e8d8ff', accent: '#7af0ff' }
@@ -188,7 +188,7 @@ const CHARACTERS = [
     hp: 100, speed: 215, jump: 610, weight: 0.95,
     skillCd: 4.4, ultCd: 11.2,
     basic: { name: '投瓶', desc: '拋出藥瓶，落地後留下毒霧。衝刺中攻擊會再拋出一瓶藥劑。' },
-    skill: { name: '突變劑', desc: '短暫提升速度與傷害，並在腳邊灑出藥霧。空中使用會再拋出兩瓶藥劑。' },
+    skill: { name: '突變劑', desc: '短暫提升速度與傷害，並向上拋出催化藥瓶。空中使用會再拋出兩瓶藥劑。' },
     ult: { name: '催化爆', desc: '引爆附近藥霧。殘霧會讓中毒目標掉血更快。' },
     passive: { name: '即興配方', desc: '使用技能時隨機獲得治療或護盾增益。' },
     pal: { primary: '#e07aa0', secondary: '#7a3050', metal: '#ffd6e6', glow: '#ffb0d0', cape: '#b04a74', skin: '#f0c8b8', accent: '#9dffb0' }
@@ -198,7 +198,7 @@ const CHARACTERS = [
     hp: 125, speed: 205, jump: 600, weight: 1.2,
     skillCd: 4.6, ultCd: 11.9,
     basic: { name: '王權斬', desc: '華麗劍擊並留下金色劍氣。衝刺中攻擊會再震出王光並推開對手。' },
-    skill: { name: '敕令', desc: '震懾前方敵人，並留下短暫王權威壓。空中使用會再震出一圈王光。' },
+    skill: { name: '敕令', desc: '震懾前方敵人，並把他們拉向自己。空中使用會再震出一圈王光。' },
     ult: { name: '王旗', desc: '插旗強化自身並壓制周圍。旗幟會週期震懾靠近的敵人。' },
     passive: { name: '威壓', desc: '靠近的敵人移動稍慢，王旗附近壓制更明顯。' },
     pal: { primary: '#d4a017', secondary: '#6e4e08', metal: '#fff1b0', glow: '#ffe27a', cape: '#8a1e2a', skin: '#f0c8a8', accent: '#fff6d0' }
@@ -230,7 +230,7 @@ const SKIN_SETS = {
   'storm-archer': [
     { key: 'default', name: '雷羽原裝', price: 0, hue: 0, fx: 'none' },
     { key: 'gilded', name: '金羽獵裝', price: 80, hue: 0, fx: 'spark', pal: { primary: '#b89030', secondary: '#5a4010', metal: '#f0e0a8', cape: '#6a5014', glow: '#ffe56a', accent: '#fff1b0' } },
-    { key: 'night', name: '夜雷斗篷', price: 120, hue: 0, fx: 'smoke', pal: { primary: '#4a3880', secondary: '#241848', metal: '#efe6ff', glow: '#e0d0ff', accent: '#ffe56a', cape: '#2a2058' } },
+    { key: 'night', name: '夜雷斗篷', price: 120, hue: 0, fx: 'smoke', pal: { primary: '#1c1638', secondary: '#0e0a20', metal: '#d8d0f0', glow: '#ffe56a', accent: '#f0c43a', cape: '#120e28', skin: '#e0c4a8' } },
     { key: 'storm', name: '暴雨青羽', price: 160, hue: 0, fx: 'aurora', pal: { primary: '#3aa0c4', secondary: '#164858', glow: '#9af0ff', metal: '#d8f4ff', accent: '#ffe56a' } },
     { key: 'mythic', name: '天穹雷冠', price: 240, hue: 0, fx: 'crown', pal: { primary: '#8a6aff', secondary: '#2a1870', metal: '#efe6ff', accent: '#ffe56a', glow: '#ffffff' } }
   ],
@@ -463,7 +463,7 @@ const ARENAS = [
     fillRect(m, 4, 7, 7, 1, 2); fillRect(m, 16, 7, 8, 1, 2); fillRect(m, 29, 7, 7, 1, 2);
     fillRect(m, 18, 4, 4, 1, 2);
   }),
-  makeArena('caldera', '熔火火山口', '岩漿地面會灼傷。側翼更頂踏板可再換層，遠景有噴煙火山柱。', {
+  makeArena('caldera', '熔火火山口', '岩漿地面會灼傷。側翼更頂踏板可再換層，遠景有熔岩瀑布。', {
     sky: ['#3a1020', '#8a2a18', '#e07030'],
     top: '#6a2a18', fill: '#3a1810', accent: '#ff7a2a', hazard: 'lava', slip: 1
   }, (m) => {
@@ -484,7 +484,7 @@ const ARENAS = [
     fillRect(m, 14, 10, 3, 1, 7); fillRect(m, 23, 10, 3, 1, 7);
 
   }),
-  makeArena('citadel', '霜晶城塞', '冰面濕滑。側翼更頂踏板可再繞行，遠景有霜晶城門。', {
+  makeArena('citadel', '霜晶城塞', '冰面濕滑。側翼更頂踏板可再繞行，遠景有霜晶哨塔。', {
     sky: ['#8fb8d8', '#d7eef8', '#f4fbff'],
     top: '#d7f4ff', fill: '#7aa0b8', accent: '#ffffff', hazard: null, slip: 0.55
   }, (m) => {
@@ -503,7 +503,7 @@ const ARENAS = [
     fillRect(m, 8, 9, 3, 1, 2); fillRect(m, 29, 9, 3, 1, 2);
 
   }),
-  makeArena('temple', '浮空天壇', '浮島氣流，掉落風險較高。側翼更頂踏板可再換層，遠景有金色天壇冠。', {
+  makeArena('temple', '浮空天壇', '浮島氣流，掉落風險較高。側翼更頂踏板可再換層，遠景有漂浮天燈。', {
     sky: ['#6aa0e0', '#b9d8ff', '#f0e6c8'],
     top: '#e8d8a0', fill: '#b08958', accent: '#fff4c8', hazard: 'wind', slip: 1
   }, (m) => {
@@ -522,7 +522,7 @@ const ARENAS = [
     fillRect(m, 12, 8, 3, 1, 7); fillRect(m, 25, 8, 3, 1, 7);
 
   }),
-  makeArena('foundry', '霓虹鑄造廠', '輸送帶與彈跳墊。側翼更頂踏板可再換層，遠景有霓虹招牌。', {
+  makeArena('foundry', '霓虹鑄造廠', '輸送帶與彈跳墊。側翼更頂踏板可再換層，遠景有鑄造吊臂。', {
     sky: ['#12081c', '#2a1848', '#3a2060'],
     top: '#3a3f66', fill: '#1c2038', accent: '#5ad0ff', hazard: 'belt', slip: 1
   }, (m) => {
@@ -541,7 +541,7 @@ const ARENAS = [
     fillRect(m, 10, 9, 3, 1, 2); fillRect(m, 27, 9, 3, 1, 2);
 
   }),
-  makeArena('graveyard', '月夜墓園', '薄霧墓園。側翼更頂踏板可再繞行，遠景有中央墓碑祭壇。', {
+  makeArena('graveyard', '月夜墓園', '薄霧墓園。側翼更頂踏板可再繞行，遠景有枯樹與墓碑。', {
     sky: ['#0c1020', '#1c2440', '#3a4468'],
     top: '#3d4a3a', fill: '#2a2430', accent: '#c9d4ff', hazard: 'fog', slip: 1
   }, (m) => {

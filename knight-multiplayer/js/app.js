@@ -95,7 +95,7 @@ function drawArenaThumb(canvas, arena) {
     for (let x = 0; x < MAP_W; x++) {
       const t = arena.map[y][x];
       if (!t) continue;
-      ctx.fillStyle = t === 8 ? '#ff5a1a' : t === 7 ? '#d45ad4' : t === 5 || t === 6 ? '#5ad0ff' : t === 4 ? '#1a2038' : (t === 2 || t === 3 ? arena.theme.top : arena.theme.fill);
+      ctx.fillStyle = t === 8 ? '#ff5a1a' : t === 7 ? (arena.id === 'caldera' ? '#8a3a18' : '#3a6a48') : t === 5 || t === 6 ? '#5ad0ff' : t === 4 ? '#1a2038' : (t === 2 || t === 3 ? arena.theme.top : arena.theme.fill);
       ctx.fillRect(x * sx, y * sy, Math.ceil(sx), Math.ceil(sy));
       if (t === 2 || t === 3) {
         ctx.fillStyle = arena.theme.accent;
@@ -209,7 +209,7 @@ function renderSkins() {
     btn.innerHTML = '<canvas width="168" height="180"></canvas><h3></h3><p class="skin-price"></p><p class="owned"></p>';
     btn.querySelector('h3').textContent = sk.name;
     btn.querySelector('.skin-price').textContent = owned ? '已擁有' : (sk.price ? sk.price + ' 金幣' : '免費');
-    btn.querySelector('.owned').textContent = equipped ? '裝備中' : owned ? '點擊裝備' : (save.coins < sk.price ? '金幣不足' : '購買並裝備');
+    btn.querySelector('.owned').textContent = equipped ? '已裝備' : owned ? '點擊裝備' : (save.coins < sk.price ? '金幣不足' : '購買並裝備');
     if (!owned && save.coins < sk.price) btn.classList.add('locked');
     btn.addEventListener('mouseenter', () => {
       skinPreviewId = sk.id;
