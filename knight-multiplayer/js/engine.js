@@ -61,6 +61,12 @@ function foeIsAttacking(o) {
 function nearbyAttackingFoe(state, f, dist) {
   return state.fighters.find((o) => o !== f && o.alive && foeIsAttacking(o) && Math.abs(o.x - f.x) < dist);
 }
+function foeIsCastingSkill(o) {
+  return !!(o && (o.skillCastT || 0) > 0);
+}
+function nearbySkillFoe(state, f, dist) {
+  return state.fighters.find((o) => o !== f && o.alive && foeIsCastingSkill(o) && Math.abs(o.x - f.x) < dist);
+}
 function canLandOn(map, x, y, f) {
   if (!solidAt(map, x, y)) return false;
   if ((f.dropT || 0) > 0) {
@@ -186,6 +192,7 @@ function makeFighter(opts) {
     pose: 'idle',
     anim: 0,
     slashT: 0,
+    skillCastT: 0,
     dashT: 0,
     skillCd: 0,
     ultCd: 0,
@@ -889,6 +896,7 @@ function useSkill(state, f) {
   if (!f.alive || f.skillCd > 0 || f.stun > 0 || f.freeze > 0) return;
   const id = f.charId;
   f.skillCd = charById(f.charId).skillCd || 4.2;
+  f.skillCastT = 0.48;
   f.pose = 'skill';
   f.slashT = 0.28;
   if (id === 'bloom-alchemist') {
@@ -1589,6 +1597,10 @@ function useUlt(state, f) {
       f.hp = Math.min(f.maxHp, f.hp + 6);
       addZone(state, { x: f.x - 48, y: f.y - 24, w: 96, h: 24, life: 0.4, dmg: 3, owner: f, kind: 'pollen', color: '#d9e4f5' });
     }
+    if (nearbySkillFoe(state, f, 120)) {
+      f.hp = Math.min(f.maxHp, f.hp + 6);
+      addZone(state, { x: f.x - 48, y: f.y - 24, w: 96, h: 24, life: 0.4, dmg: 3, owner: f, kind: 'pollen', color: '#b6ff7a' });
+    }
   } else if (id === 'iron-golem') {
     f.armor = 4.4;
     f.shield = Math.max(f.shield, 20);
@@ -1611,6 +1623,7 @@ function useUlt(state, f) {
     if (nearbyGuardedFoe(state, f, 120)) addZone(state, { x: f.x - 56, y: f.y - 20, w: 112, h: 20, life: 0.26, dmg: 6, owner: f, kind: 'slam', color: '#d9e4f5' });
     if (nearbyDashingFoe(state, f, 120)) addZone(state, { x: f.x - 56, y: f.y - 20, w: 112, h: 20, life: 0.26, dmg: 6, owner: f, kind: 'slam', color: '#c5ced8' });
     if (nearbyAttackingFoe(state, f, 120)) addZone(state, { x: f.x - 56, y: f.y - 20, w: 112, h: 20, life: 0.26, dmg: 6, owner: f, kind: 'slam', color: '#9ad0ff' });
+    if (nearbySkillFoe(state, f, 120)) addZone(state, { x: f.x - 56, y: f.y - 20, w: 112, h: 20, life: 0.26, dmg: 6, owner: f, kind: 'slam', color: '#f0b429' });
   } else if (id === 'sky-monk') {
     f.spin = 1.3;
     addZone(state, { x: f.x - 54, y: f.y - 54, w: 108, h: 54, life: 1.3, dmg: 0, owner: f, kind: 'slash', color: '#ffd27a' });
@@ -1665,6 +1678,10 @@ function useUlt(state, f) {
       for (const o of state.fighters) if (o !== f && o.alive && Math.abs(o.x - f.x) < 90) o.vx += Math.sign(f.x - o.x) * 120;
       addZone(state, { x: f.x - 40, y: f.y - 28, w: 80, h: 28, life: 0.24, dmg: 4, owner: f, kind: 'spark', color: '#fff1c2' });
     }
+    if (nearbySkillFoe(state, f, 90)) {
+      for (const o of state.fighters) if (o !== f && o.alive && Math.abs(o.x - f.x) < 90) o.vx += Math.sign(f.x - o.x) * 120;
+      addZone(state, { x: f.x - 40, y: f.y - 28, w: 80, h: 28, life: 0.24, dmg: 4, owner: f, kind: 'spark', color: '#ffd27a' });
+    }
   } else if (id === 'tide-mage') {
     f.shield = 30;
     f.bubble = 1;
@@ -1687,6 +1704,7 @@ function useUlt(state, f) {
     if (nearbyGuardedFoe(state, f, 120)) addZone(state, { x: f.x - 16, y: f.y - 72, w: 32, h: 72, life: 0.4, dmg: 5, owner: f, kind: 'pillar', color: '#d9e4f5' });
     if (nearbyDashingFoe(state, f, 120)) addZone(state, { x: f.x - 16, y: f.y - 72, w: 32, h: 72, life: 0.4, dmg: 5, owner: f, kind: 'pillar', color: '#7ae0ff' });
     if (nearbyAttackingFoe(state, f, 120)) addZone(state, { x: f.x - 16, y: f.y - 72, w: 32, h: 72, life: 0.4, dmg: 5, owner: f, kind: 'pillar', color: '#b8f4ff' });
+    if (nearbySkillFoe(state, f, 120)) addZone(state, { x: f.x - 16, y: f.y - 72, w: 32, h: 72, life: 0.4, dmg: 5, owner: f, kind: 'pillar', color: '#7ae0ff' });
   } else if (id === 'bone-reaper') {
     f.spin = 1.0;
     addZone(state, { x: f.x - 56, y: f.y - 40, w: 112, h: 44, life: 1.0, dmg: 3, owner: f, kind: 'smoke', color: '#d7b4ff' });
@@ -1744,6 +1762,10 @@ function useUlt(state, f) {
       f.hp = Math.min(f.maxHp, f.hp + 6);
       addZone(state, { x: f.x - 36, y: f.y - 28, w: 72, h: 28, life: 0.3, dmg: 3, owner: f, kind: 'smoke', color: '#c9f0a8' });
     }
+    if (nearbySkillFoe(state, f, 120)) {
+      f.hp = Math.min(f.maxHp, f.hp + 6);
+      addZone(state, { x: f.x - 36, y: f.y - 28, w: 72, h: 28, life: 0.3, dmg: 3, owner: f, kind: 'smoke', color: '#e4c8ff' });
+    }
   } else if (id === 'crystal-guard') {
     for (let i = 0; i < 10; i++) {
       const a = (Math.PI * 2 * i) / 10;
@@ -1796,6 +1818,10 @@ function useUlt(state, f) {
       addProj(state, { x: f.x, y: f.y - 28, vx: f.facing * 280, vy: -40, owner: f, dmg: 4, color: '#ffffff', life: 0.5, bounce: 1 });
       addProj(state, { x: f.x, y: f.y - 24, vx: -f.facing * 220, vy: -20, owner: f, dmg: 3, color: '#9af0ff', life: 0.45, bounce: 1 });
     }
+    if (nearbySkillFoe(state, f, 130)) {
+      addProj(state, { x: f.x, y: f.y - 28, vx: f.facing * 280, vy: -40, owner: f, dmg: 4, color: '#9af0ff', life: 0.5, bounce: 1 });
+      addProj(state, { x: f.x, y: f.y - 24, vx: -f.facing * 220, vy: -20, owner: f, dmg: 3, color: '#ffffff', life: 0.45, bounce: 1 });
+    }
   } else if (id === 'venom-assassin') {
     f.stealth = 2.8; f.buff = 2.2;
     addZone(state, { x: f.x - 76, y: f.y - 52, w: 152, h: 56, life: 2.8, dmg: 2, owner: f, kind: 'smoke', color: '#9dff6a' });
@@ -1815,6 +1841,7 @@ function useUlt(state, f) {
     if (nearbyGuardedFoe(state, f, 120)) addZone(state, { x: f.x - 48, y: f.y - 16, w: 96, h: 16, life: 1.4, dmg: 3, owner: f, kind: 'pollen', color: '#d9e4f5' });
     if (nearbyDashingFoe(state, f, 120)) addZone(state, { x: f.x - 48, y: f.y - 16, w: 96, h: 16, life: 1.4, dmg: 3, owner: f, kind: 'pollen', color: '#9dff6a' });
     if (nearbyAttackingFoe(state, f, 120)) addZone(state, { x: f.x - 48, y: f.y - 16, w: 96, h: 16, life: 1.4, dmg: 3, owner: f, kind: 'pollen', color: '#d4ff7a' });
+    if (nearbySkillFoe(state, f, 120)) addZone(state, { x: f.x - 48, y: f.y - 16, w: 96, h: 16, life: 1.4, dmg: 3, owner: f, kind: 'pollen', color: '#9dff6a' });
   } else if (id === 'solar-cleric') {
     addZone(state, { x: f.x - 64, y: f.y - 22, w: 128, h: 26, life: 4.2, dmg: 0, owner: f, kind: 'heal', color: '#ffe98a' });
     addZone(state, { x: f.x - 80, y: f.y - 16, w: 160, h: 16, life: 1.2, dmg: 3, owner: f, kind: 'beam', color: '#fff6d0' });
@@ -1866,6 +1893,10 @@ function useUlt(state, f) {
       f.hp = Math.min(f.maxHp, f.hp + 6);
       addZone(state, { x: f.x - 28, y: f.y - 18, w: 56, h: 18, life: 0.4, dmg: 0, owner: f, kind: 'heal', color: '#fff6d0' });
     }
+    if (nearbySkillFoe(state, f, 120)) {
+      f.hp = Math.min(f.maxHp, f.hp + 6);
+      addZone(state, { x: f.x - 28, y: f.y - 18, w: 56, h: 18, life: 0.4, dmg: 0, owner: f, kind: 'heal', color: '#ffe98a' });
+    }
   } else if (id === 'gear-tinker') {
     const arm = charById(f.charId).passive.name === '備件' ? 0.4 : 0.6;
     state.mines.push({ x: f.x + f.facing * 30, y: f.y, owner: f, life: 8, arm });
@@ -1884,6 +1915,7 @@ function useUlt(state, f) {
     if (nearbyGuardedFoe(state, f, 120)) addProj(state, { x: f.x, y: f.y - 24, vx: f.facing * 240, vy: -40, owner: f, dmg: 4, color: '#d9e4f5', life: 0.5, bounce: 1 });
     if (nearbyDashingFoe(state, f, 120)) addProj(state, { x: f.x, y: f.y - 24, vx: f.facing * 240, vy: -40, owner: f, dmg: 4, color: '#ffcc66', life: 0.5, bounce: 1 });
     if (nearbyAttackingFoe(state, f, 120)) addProj(state, { x: f.x, y: f.y - 24, vx: f.facing * 240, vy: -40, owner: f, dmg: 4, color: '#7ad0ff', life: 0.5, bounce: 1 });
+    if (nearbySkillFoe(state, f, 120)) addProj(state, { x: f.x, y: f.y - 24, vx: f.facing * 240, vy: -40, owner: f, dmg: 4, color: '#ffcc66', life: 0.5, bounce: 1 });
   } else if (id === 'wind-dancer') {
     state.tornadoes.push({ x: f.x, y: f.y - 20, vx: f.facing * 150, owner: f, life: 2.6 });
     addZone(state, { x: f.facing > 0 ? f.x : f.x - 80, y: f.y - 18, w: 80, h: 12, life: 1.4, dmg: 2, owner: f, kind: 'slash', color: '#b8fff4' });
@@ -1901,6 +1933,7 @@ function useUlt(state, f) {
     if (nearbyGuardedFoe(state, f, 120)) addZone(state, { x: f.facing > 0 ? f.x : f.x - 72, y: f.y - 16, w: 72, h: 12, life: 1.2, dmg: 3, owner: f, kind: 'slash', color: '#d9e4f5' });
     if (nearbyDashingFoe(state, f, 120)) addZone(state, { x: f.facing > 0 ? f.x : f.x - 72, y: f.y - 16, w: 72, h: 12, life: 1.2, dmg: 3, owner: f, kind: 'slash', color: '#b8fff4' });
     if (nearbyAttackingFoe(state, f, 120)) addZone(state, { x: f.facing > 0 ? f.x : f.x - 72, y: f.y - 16, w: 72, h: 12, life: 1.2, dmg: 3, owner: f, kind: 'slash', color: '#ffffff' });
+    if (nearbySkillFoe(state, f, 120)) addZone(state, { x: f.facing > 0 ? f.x : f.x - 72, y: f.y - 16, w: 72, h: 12, life: 1.2, dmg: 3, owner: f, kind: 'slash', color: '#b8fff4' });
   } else if (id === 'magma-brute') {
     addZone(state, { x: f.x - 54, y: f.y - 12, w: 108, h: 16, life: 3.4, dmg: 5, owner: f, kind: 'magma', color: '#ff7a2a' });
     addZone(state, { x: f.x - 70, y: f.y - 20, w: 140, h: 20, life: 0.35, dmg: 6, owner: f, kind: 'slam', color: '#ffb347' });
@@ -1919,6 +1952,7 @@ function useUlt(state, f) {
     if (nearbyGuardedFoe(state, f, 120)) addZone(state, { x: f.x - 12, y: f.y - 56, w: 24, h: 56, life: 0.42, dmg: 5, owner: f, kind: 'pillar', color: '#d9e4f5' });
     if (nearbyDashingFoe(state, f, 120)) addZone(state, { x: f.x - 12, y: f.y - 56, w: 24, h: 56, life: 0.42, dmg: 5, owner: f, kind: 'pillar', color: '#ff7a2a' });
     if (nearbyAttackingFoe(state, f, 120)) addZone(state, { x: f.x - 12, y: f.y - 56, w: 24, h: 56, life: 0.42, dmg: 5, owner: f, kind: 'pillar', color: '#ffd27a' });
+    if (nearbySkillFoe(state, f, 120)) addZone(state, { x: f.x - 12, y: f.y - 56, w: 24, h: 56, life: 0.42, dmg: 5, owner: f, kind: 'pillar', color: '#ff7a2a' });
   } else if (id === 'phantom-bard') {
     for (const o of state.fighters) if (o !== f && o.alive && Math.hypot(o.x - f.x, o.y - f.y) < 156) { o.stun = 0.95; hurt(o, 8, f, 60); }
     addZone(state, { x: f.x - 90, y: f.y - 50, w: 180, h: 60, life: 0.4, dmg: 4, owner: f, kind: 'slash', color: '#ffe08a' });
@@ -1970,6 +2004,10 @@ function useUlt(state, f) {
       f.hp = Math.min(f.maxHp, f.hp + 6);
       addProj(state, { x: f.x, y: f.y - 28, vx: f.facing * 200, vy: -60, owner: f, dmg: 3, color: '#ffe08a', bounce: 1, grav: 160, life: 0.55 });
     }
+    if (nearbySkillFoe(state, f, 120)) {
+      f.hp = Math.min(f.maxHp, f.hp + 6);
+      addProj(state, { x: f.x, y: f.y - 28, vx: f.facing * 200, vy: -60, owner: f, dmg: 3, color: '#f0a0ff', bounce: 1, grav: 160, life: 0.55 });
+    }
   } else if (id === 'void-walker') {
     addZone(state, { x: f.x - 86, y: f.y - 86, w: 172, h: 108, life: 1.8, dmg: 5, owner: f, kind: 'well', color: '#9a7aff' });
     addZone(state, { x: f.x - 24, y: f.y - 70, w: 48, h: 48, life: 0.5, dmg: 6, owner: f, kind: 'slam', color: '#7af0ff' });
@@ -2017,6 +2055,10 @@ function useUlt(state, f) {
     if (nearbyAttackingFoe(state, f, 140)) {
       for (const o of state.fighters) if (o !== f && o.alive && Math.abs(o.x - f.x) < 140) o.vx += Math.sign(f.x - o.x) * 160;
       addZone(state, { x: f.x - 48, y: f.y - 36, w: 96, h: 36, life: 0.28, dmg: 4, owner: f, kind: 'well', color: '#d4c4ff' });
+    }
+    if (nearbySkillFoe(state, f, 140)) {
+      for (const o of state.fighters) if (o !== f && o.alive && Math.abs(o.x - f.x) < 140) o.vx += Math.sign(f.x - o.x) * 160;
+      addZone(state, { x: f.x - 48, y: f.y - 36, w: 96, h: 36, life: 0.28, dmg: 4, owner: f, kind: 'well', color: '#7af0ff' });
     }
   } else if (id === 'bloom-alchemist') {
     addZone(state, { x: f.x - 78, y: f.y - 56, w: 156, h: 66, life: 0.48, dmg: 15, owner: f, kind: 'slam', color: '#9dffb0' });
@@ -2069,6 +2111,10 @@ function useUlt(state, f) {
       f.hp = Math.min(f.maxHp, f.hp + 6);
       addZone(state, { x: f.x - 40, y: f.y - 18, w: 80, h: 18, life: 1.2, dmg: 3, owner: f, kind: 'pollen', color: '#ffb0d0' });
     }
+    if (nearbySkillFoe(state, f, 120)) {
+      f.hp = Math.min(f.maxHp, f.hp + 6);
+      addZone(state, { x: f.x - 40, y: f.y - 18, w: 80, h: 18, life: 1.2, dmg: 3, owner: f, kind: 'pollen', color: '#9dffb0' });
+    }
   } else if (id === 'crown-sovereign') {
     f.buff = 5.2; f.armor = 3.2;
     addZone(state, { x: f.x - 8, y: f.y - 82, w: 16, h: 82, life: 5.2, dmg: 0, owner: f, kind: 'banner', color: '#ffe27a' });
@@ -2118,6 +2164,10 @@ function useUlt(state, f) {
     if (nearbyAttackingFoe(state, f, 120)) {
       f.armor = Math.max(f.armor, 1.2);
       addZone(state, { x: f.x - 32, y: f.y - 28, w: 64, h: 28, life: 0.24, dmg: 4, owner: f, kind: 'slam', color: '#fff6d0' });
+    }
+    if (nearbySkillFoe(state, f, 120)) {
+      f.armor = Math.max(f.armor, 1.2);
+      addZone(state, { x: f.x - 32, y: f.y - 28, w: 64, h: 28, life: 0.24, dmg: 4, owner: f, kind: 'slam', color: '#ffe27a' });
     }
   }
   if (f.dashJumpReady && !f.onGround) applyDashJumpUlt(state, f);
@@ -2912,6 +2962,10 @@ function controlFighter(state, f, input, dt) {
         f.stealth = Math.max(f.stealth, 1.2);
         addZone(state, { x: f.x - 18, y: f.y - 42, w: 36, h: 38, life: 1.3, dmg: 4, owner: f, kind: 'afterimage', color: '#c0b4ff' });
       }
+      if (dashOnStitch && nearbySkillFoe(state, f, 110)) {
+        f.stealth = Math.max(f.stealth, 1.2);
+        addZone(state, { x: f.x - 18, y: f.y - 42, w: 36, h: 38, life: 1.3, dmg: 4, owner: f, kind: 'afterimage', color: '#ff8aa8' });
+      }
       const stitches = state.zones.filter((z) => z.owner === f && z.kind === 'stitch' && z.life > 0.2);
       if (stitches.length) {
         const far = stitches.reduce((best, z) => (Math.abs((z.x + z.w / 2) - f.x) > Math.abs((best.x + best.w / 2) - f.x) ? z : best), stitches[0]);
@@ -3066,6 +3120,12 @@ function controlFighter(state, f, input, dt) {
         attackingSkate.slashT = 0;
         addZone(state, { x: attackingSkate.x - 8, y: attackingSkate.y - 30, w: 16, h: 30, life: 1.2, dmg: 4, owner: f, kind: 'ice', color: '#ffffff' });
         attackingSkate.freeze = Math.max(attackingSkate.freeze, 0.28);
+      }
+      const skillSkate = nearbySkillFoe(state, f, 86);
+      if (skillSkate) {
+        skillSkate.skillCastT = 0;
+        addZone(state, { x: skillSkate.x - 8, y: skillSkate.y - 30, w: 16, h: 30, life: 1.2, dmg: 4, owner: f, kind: 'ice', color: '#9ad8ee' });
+        skillSkate.freeze = Math.max(skillSkate.freeze, 0.28);
       }
     }
     if (ch.id === 'frost-lancer' && (f.iceTrail || 0) > 0) {
@@ -6275,6 +6335,7 @@ function updateWorld(state, dt) {
       }
     }
     f.slashT = Math.max(0, f.slashT - dt);
+    f.skillCastT = Math.max(0, (f.skillCastT || 0) - dt);
     f.chargeReady = Math.max(0, (f.chargeReady || 0) - dt);
     f.hornMark = Math.max(0, (f.hornMark || 0) - dt);
     f.stormBuff = Math.max(0, (f.stormBuff || 0) - dt);
@@ -6859,6 +6920,13 @@ function updateWorld(state, dt) {
             p.owner.lionRoar = Math.max(p.owner.lionRoar || 0, 1.4);
             addZone(state, { x: p.owner.x - 48, y: p.owner.y - 42, w: 96, h: 38, life: 0.2, dmg: 5, owner: p.owner, kind: 'slam', color: '#f2c43a' });
           }
+          const skillCatch = nearbySkillFoe(state, p.owner, 110);
+          if (skillCatch) {
+            skillCatch.skillCastT = 0;
+            addZone(state, { x: skillCatch.x - 8, y: skillCatch.y - 30, w: 16, h: 30, life: 2.1, dmg: 4, owner: p.owner, kind: 'hornspike', color: '#9ad0ff' });
+            p.owner.lionRoar = Math.max(p.owner.lionRoar || 0, 1.4);
+            addZone(state, { x: p.owner.x - 48, y: p.owner.y - 42, w: 96, h: 38, life: 0.2, dmg: 5, owner: p.owner, kind: 'slam', color: '#fff6d0' });
+          }
         }
       }
     }
@@ -7007,6 +7075,11 @@ function updateWorld(state, dt) {
               addZone(state, { x: o.x - 10, y: o.y - 52, w: 20, h: 52, life: 0.5, dmg: 6, owner: p.owner, kind: 'pillar', color: '#fff1c2' });
               o.burn = Math.max(o.burn, 1.8);
             }
+            if (foeIsCastingSkill(o)) {
+              o.skillCastT = 0;
+              addZone(state, { x: o.x - 10, y: o.y - 52, w: 20, h: 52, life: 0.5, dmg: 6, owner: p.owner, kind: 'pillar', color: '#ffb347' });
+              o.burn = Math.max(o.burn, 1.8);
+            }
           }
           if (p.owner && charById(p.owner.charId).id === 'gear-tinker') {
             addZone(state, { x: o.x - 10, y: o.y - 24, w: 20, h: 16, life: 0.16, dmg: 2, owner: p.owner, kind: 'spark', color: '#ffcc66' });
@@ -7102,6 +7175,11 @@ function updateWorld(state, dt) {
             if (foeIsAttacking(o)) {
               o.slashT = 0;
               addZone(state, { x: o.x - 26, y: o.y - 12, w: 52, h: 12, life: 1.4, dmg: 4, owner: p.owner, kind: 'bolt', color: '#ffffff' });
+              o.stormMark = Math.max(o.stormMark || 0, 2.4);
+            }
+            if (foeIsCastingSkill(o)) {
+              o.skillCastT = 0;
+              addZone(state, { x: o.x - 26, y: o.y - 12, w: 52, h: 12, life: 1.4, dmg: 4, owner: p.owner, kind: 'bolt', color: '#ffe56a' });
               o.stormMark = Math.max(o.stormMark || 0, 2.4);
             }
           }
@@ -7609,6 +7687,14 @@ function drawArenaBackdrop(ctx, arena, time) {
     ctx.fillRect(1051, 546, 6, 4);
     ctx.fillStyle = 'rgba(201,212,255,0.16)';
     ctx.fillRect(640, 188 + Math.sin(time * 1.6) * 6, 36, 8);
+    ctx.fillStyle = '#2a2430';
+    ctx.fillRect(300, 210, 10, 46);
+    ctx.fillRect(970, 204, 10, 52);
+    ctx.fillStyle = '#c9d4ff';
+    ctx.fillRect(302, 218, 6, 6);
+    ctx.fillRect(972, 212, 6, 6);
+    ctx.fillStyle = 'rgba(201,212,255,0.22)';
+    ctx.fillRect(560, 96 + Math.sin(time * 1.4) * 5, 48, 6);
   }
   if (arena.id === 'temple') {
     ctx.fillStyle = '#fff4c8';
@@ -8005,6 +8091,15 @@ function drawArenaBackdrop(ctx, arena, time) {
     ctx.fillRect(1014, 528, 20, 8);
     ctx.fillStyle = 'rgba(255,255,255,0.12)';
     ctx.fillRect(650, 196 + Math.sin(time * 1.7) * 6, 32, 8);
+    ctx.fillStyle = '#e8d8a0';
+    ctx.fillRect(310, 214, 10, 42);
+    ctx.fillRect(960, 208, 10, 48);
+    ctx.fillStyle = '#fff4c8';
+    ctx.fillRect(306, 206, 18, 8);
+    ctx.fillRect(956, 200, 18, 8);
+    ctx.fillStyle = 'rgba(255,244,200,0.7)';
+    ctx.fillRect(312, 210, 6, 6);
+    ctx.fillRect(962, 204, 6, 6);
   }
   if (arena.id === 'caldera') {
     ctx.fillStyle = '#2a1008';
@@ -8439,6 +8534,12 @@ function drawArenaBackdrop(ctx, arena, time) {
     ctx.fillRect(1041, 554 + Math.cos(time * 6.6) * 3, 6, 4);
     ctx.fillStyle = 'rgba(255,122,42,0.08)';
     ctx.fillRect(648, 208 + Math.sin(time * 2.1) * 6, 30, 8);
+    ctx.fillStyle = '#1a0a06';
+    ctx.fillRect(300, 220, 12, 48);
+    ctx.fillRect(968, 214, 12, 54);
+    ctx.fillStyle = '#ff7a2a';
+    ctx.fillRect(303, 214 + Math.sin(time * 4.2) * 3, 6, 8);
+    ctx.fillRect(971, 208 + Math.cos(time * 4.2) * 3, 6, 8);
   }
   if (arena.id === 'citadel') {
     ctx.fillStyle = '#ffffff';
@@ -8851,6 +8952,12 @@ function drawArenaBackdrop(ctx, arena, time) {
     ctx.fillRect(1024, 528, 20, 8);
     ctx.fillStyle = 'rgba(255,255,255,0.1)';
     ctx.fillRect(652, 184 + Math.sin(time * 1.5) * 5, 28, 8);
+    ctx.fillStyle = '#d7eef8';
+    ctx.fillRect(308, 208, 8, 50);
+    ctx.fillRect(964, 202, 8, 56);
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(304, 200, 16, 8);
+    ctx.fillRect(960, 194, 16, 8);
   }
   if (arena.id === 'foundry') {
     ctx.fillStyle = '#2a3358';
@@ -9313,6 +9420,13 @@ function drawArenaBackdrop(ctx, arena, time) {
     ctx.fillRect(1035, 558, 6, 4);
     ctx.fillStyle = 'rgba(90,208,255,0.1)';
     ctx.fillRect(656, 176 + Math.sin(time * 1.8) * 5, 28, 6);
+    ctx.fillStyle = '#2a3358';
+    ctx.fillRect(304, 196, 14, 40);
+    ctx.fillRect(962, 190, 14, 46);
+    ctx.fillStyle = '#5ad0ff';
+    ctx.fillRect(308, 202, 6, 8);
+    ctx.fillStyle = '#ff7ad0';
+    ctx.fillRect(966, 196, 6, 8);
   }
   if (arena.id === 'verdant') {
     ctx.fillStyle = 'rgba(255,255,255,0.22)';
